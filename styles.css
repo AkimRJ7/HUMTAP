@@ -18,6 +18,15 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  /* Como app: tocar una palabra no la selecciona ni abre la búsqueda de Chrome */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 html,
