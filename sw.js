@@ -3,21 +3,21 @@
  * Cachea los recursos estáticos de la app para funcionar sin conexión tras la primera visita
  * y limpia automáticamente las cachés de versiones anteriores al activarse.
  */
-const CACHE_NAME = "humtap-v8";
+const CACHE_NAME = "humtap-v9";
 
 const APP_SHELL_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=8",
-  "./track-store.js?v=8",
-  "./session-store.js?v=8",
-  "./metronome.js?v=8",
-  "./audio-recorder.js?v=8",
-  "./latency-calibrator.js?v=8",
-  "./capture-worklet.js?v=8",
-  "./waveform.js?v=8",
-  "./wav-export.js?v=8",
-  "./app.js?v=8",
+  "./styles.css?v=9",
+  "./track-store.js?v=9",
+  "./session-store.js?v=9",
+  "./metronome.js?v=9",
+  "./audio-recorder.js?v=9",
+  "./latency-calibrator.js?v=9",
+  "./capture-worklet.js?v=9",
+  "./waveform.js?v=9",
+  "./wav-export.js?v=9",
+  "./app.js?v=9",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
