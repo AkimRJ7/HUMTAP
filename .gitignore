@@ -1,0 +1,7 @@
+# Nunca publicar la app firmada ni la clave de firma
+*.apk
+*.aab
+*.keystore
+*.jks
+signing-key-info.txt
+*.zip
