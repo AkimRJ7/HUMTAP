@@ -1,0 +1,846 @@
+/* Sistema visual oscuro azulado con rejilla constante de 20 px y múltiplos de 4/8 px */
+:root {
+  --bg: #080b10;
+  --surface: #111621;
+  --surface-elevated: #171e2c;
+  --surface-control: #202838;
+  --border: #232c3d;
+  --border-strong: #323e54;
+  --text: #f3f6fb;
+  --text-muted: #9aa5b8;
+  --text-subtle: #78849a;
+  --accent-cyan: #38bdf8;
+  --accent-red: #ef4444;
+  --accent-red-dark: #dc2626;
+  --accent-amber: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+/* Rejilla principal: márgenes laterales constantes de 20 px y distribución equilibrada */
+.app {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.app > * {
+  flex-shrink: 0;
+}
+
+/* 1. Cabecera: HUMTAP izquierda, 4 compases · 4/4 derecha, misma línea base */
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--text);
+}
+
+.signature-badge {
+  min-width: 56px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.signature-badge:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 2. Tempo: BPM + nota a la izquierda; TAP 84x48 a la derecha */
+.tempo-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tempo-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.bpm-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.bpm-input {
+  width: 88px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 2.75rem;
+  font-weight: 800;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 0;
+  outline: none;
+}
+
+.bpm-input:focus {
+  border-bottom-color: var(--accent-cyan);
+}
+
+.bpm-input:disabled {
+  color: var(--text);
+  border-bottom-color: transparent;
+  opacity: 0.95;
+}
+
+.bpm-input::-webkit-outer-spin-button,
+.bpm-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.bpm-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.bpm-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+
+.metronome-button {
+  width: 44px;
+  height: 48px;
+  min-width: 44px;
+  min-height: 48px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--accent-cyan);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.metronome-button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.metronome-button .metronome-off-line {
+  display: none;
+}
+
+.metronome-button.is-off {
+  color: var(--text-subtle) !important;
+}
+
+.metronome-button.is-off .metronome-off-line {
+  display: block;
+}
+
+.metronome-button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.tap-button {
+  width: 84px;
+  height: 48px;
+  min-width: 84px;
+  min-height: 48px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 60ms ease, background-color 100ms ease, border-color 100ms ease;
+}
+
+.tap-button:active:not(:disabled),
+.tap-button.is-tapped {
+  transform: scale(0.97);
+  background-color: var(--surface-elevated);
+  border-color: var(--accent-cyan);
+}
+
+.tap-button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* 3. Panel de forma de onda (radio 18 px) con medidor integrado en la parte baja */
+.wave-panel {
+  position: relative;
+  width: 100%;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.waveform-canvas {
+  width: 100%;
+  height: clamp(76px, 11.5dvh, 108px);
+  display: block;
+}
+
+.meter-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--surface-control);
+  overflow: hidden;
+}
+
+.meter-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent-cyan);
+  transition: width 45ms linear, background-color 80ms ease;
+}
+
+.meter-fill.is-hot {
+  background-color: var(--accent-amber);
+}
+
+.meter-fill.is-clip {
+  background-color: var(--accent-red);
+}
+
+.clip-badge {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #ffffff;
+  background-color: var(--accent-red);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease;
+}
+
+.clip-badge.is-clipping {
+  opacity: 1;
+}
+
+/* 4. Especificaciones en dos líneas a la izquierda + píldora segmentada de latencia a la derecha */
+.specs-row {
+  width: 100%;
+}
+
+
+.latency-control {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 2px;
+}
+
+.latency-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.latency-step {
+  width: 52px;
+  height: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 100ms ease;
+}
+
+.latency-step:active:not(:disabled) {
+  background-color: var(--surface-elevated);
+}
+
+.latency-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.calibrate-button {
+  flex: 1;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 0 999px 999px 0;
+  background: transparent;
+  color: var(--accent-cyan);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.calibrate-button:active:not(:disabled) {
+  background-color: var(--surface-elevated);
+}
+
+.calibrate-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.latency-value {
+  min-width: 52px;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* 5, 6 y 7. Estado/compás, 4 celdas iguales y 4 círculos centrados bajo cada celda */
+.tracker {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tracker-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+.phase-label {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.phase-label.is-countin {
+  color: var(--accent-amber);
+}
+
+.phase-label.is-recording {
+  color: var(--accent-red);
+}
+
+.phase-label.is-playing {
+  color: var(--accent-cyan);
+}
+
+.bar-counter {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bar-step {
+  height: 28px;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: background-color 80ms ease, border-color 80ms ease, color 80ms ease;
+}
+
+.bar-step.is-done {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.bar-step.is-active {
+  background-color: var(--accent-red);
+  border-color: var(--accent-red);
+  color: #ffffff;
+}
+
+.bar-step.is-loop-active {
+  background-color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: var(--bg);
+}
+
+.beats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  justify-items: center;
+}
+
+.beat-pad {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: transform 60ms ease, background-color 60ms ease, border-color 60ms ease, color 60ms ease;
+}
+
+.beat-pad.is-countin {
+  background-color: var(--accent-amber);
+  border-color: var(--accent-amber);
+  color: var(--bg);
+  transform: scale(1.05);
+}
+
+.beat-pad.is-recording {
+  background-color: var(--accent-red);
+  border-color: var(--accent-red);
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.beat-pad[data-beat="1"].is-recording,
+.beat-pad.is-playing {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--bg);
+  transform: scale(1.05);
+}
+
+/* 8. Fichas de pistas en rejilla uniforme: 52 px alto, radio 16 px, cruz visible en círculo 30 px */
+.tracks-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 52px;
+  align-items: center;
+}
+
+.tracks-bar:has(.tracks-empty) {
+  display: flex;
+  justify-content: center;
+}
+
+.tracks-bar:has(.track-chip:nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tracks-empty {
+  font-size: 0.8125rem;
+  color: var(--text-subtle);
+}
+
+.track-chip {
+  position: relative;
+  height: 52px;
+  min-width: 0;
+  padding: 0 38px 0 10px;
+  border-radius: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.track-chip.is-active-loop {
+  border-color: var(--border-strong);
+}
+
+/* En 4 columnas sobre pantallas estrechas ajustamos el padding manteniendo la etiqueta legible */
+.tracks-bar:has(.track-chip:nth-child(4)) .track-chip {
+  padding: 0 34px 0 6px;
+  font-size: 0.78rem;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 385px) {
+  .tracks-bar:has(.track-chip:nth-child(4)) .track-chip {
+    padding: 0 36px 0 8px;
+    font-size: 0.875rem;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Zona táctil real 44x44 px con círculo visible de 30 px y cruz grande centrada */
+.track-remove {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.track-remove::before {
+  content: "";
+  position: absolute;
+  right: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--surface-control);
+  border: 1px solid var(--border-strong);
+  z-index: -1;
+  transition: background-color 100ms ease, border-color 100ms ease;
+}
+
+/* Centramos la X exactamente dentro del círculo desplazado 3 px del borde derecho */
+.track-remove {
+  padding-left: 8px;
+}
+
+.track-remove:hover:not(:disabled)::before,
+.track-remove:active:not(:disabled)::before {
+  background-color: rgba(239, 68, 68, 0.24);
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+.track-remove:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* 9. Botón circular REC dominante centrado en zona baja */
+.record-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.record-button {
+  width: clamp(150px, 41vw, 160px);
+  height: clamp(150px, 41vw, 160px);
+  border-radius: 50%;
+  border: none;
+  background: radial-gradient(circle at 38% 28%, #fb5a48, var(--accent-red) 55%, var(--accent-red-dark));
+  color: #ffffff;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 12px 32px rgba(239, 68, 68, 0.28);
+  transition: transform 90ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+.record-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.record-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.record-button.is-active {
+  opacity: 1;
+  background: radial-gradient(circle at 38% 28%, #ef4444, #b91c1c 60%, #7f1d1d);
+  box-shadow:
+    0 0 0 10px rgba(239, 68, 68, 0.14),
+    0 12px 28px rgba(239, 68, 68, 0.42);
+}
+
+.record-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+/* 10 y 11. Bloque inferior: 4 botones iguales de 52 px + línea de estado pegada debajo */
+.bottom-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-slot {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.secondary-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 160px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0 2px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+  transition: transform 60ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.secondary-pill:active:not(:disabled) {
+  transform: scale(0.97);
+  background-color: var(--surface-elevated);
+  border-color: var(--border-strong);
+}
+
+.secondary-pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.secondary-pill.is-danger {
+  background-color: #171216;
+  color: #e57373;
+  border-color: rgba(239, 68, 68, 0.38);
+}
+
+.secondary-pill.is-confirming {
+  background-color: var(--accent-red-dark);
+  border-color: var(--accent-red);
+  color: #ffffff;
+}
+
+.secondary-pill[hidden] {
+  display: none;
+}
+
+.status-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+}
+
+.status-row:has(#export-button[hidden]) {
+  justify-content: center;
+}
+
+.status-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.25;
+  color: var(--text-subtle);
+  text-align: left;
+}
+
+.status-row:has(#export-button[hidden]) .status-text {
+  text-align: center;
+}
+
+/* Píldora táctil de 44 px para Exportar cuando hay pistas */
+.export-pill {
+  flex-shrink: 0;
+  min-width: 84px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background-color: rgba(56, 189, 248, 0.12);
+  color: var(--accent-cyan);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+  transition: transform 60ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.export-pill:active:not(:disabled) {
+  transform: scale(0.97);
+  background-color: rgba(56, 189, 248, 0.22);
+  border-color: var(--accent-cyan);
+}
+
+.export-pill:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.export-pill[hidden] {
+  display: none;
+}
+
+/* En móviles de ~740 px de alto con 8 pistas visibles, ajustamos huecos e indicadores antes que REC o los objetivos táctiles */
+@media (max-height: 760px) {
+  .app {
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    gap: 3px;
+  }
+
+  .wave-panel {
+    padding: 6px 12px;
+    gap: 5px;
+  }
+
+  .waveform-canvas {
+    height: 66px;
+  }
+
+  .tracker {
+    gap: 3px;
+  }
+
+  .bar-step {
+    height: 22px;
+  }
+
+  .beat-pad {
+    width: 34px;
+    height: 34px;
+  }
+
+  .bottom-block {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .tracks-bar:has(.track-chip:nth-child(4)) .track-chip {
+    padding: 0 31px 0 6px;
+    font-size: 0.75rem;
+    letter-spacing: -0.03em;
+  }
+
+  .tracks-bar:has(.track-chip:nth-child(4)) .track-remove::before {
+    right: 2px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .tracks-bar:has(.track-chip:nth-child(4)) .track-remove {
+    padding-left: 12px;
+  }
+}

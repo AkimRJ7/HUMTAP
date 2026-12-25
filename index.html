@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080b10">
+  <title>HUMTAP</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+  <main class="app" aria-label="HUMTAP grabadora multipista">
+    <!-- 1. Cabecera alineada en una misma línea base -->
+    <header class="header">
+      <h1 class="brand">HUMTAP</h1>
+      <button id="signature-button" class="signature-badge" type="button" aria-label="Compás. Tocar para cambiar">4/4</button>
+    </header>
+
+    <!-- 2. Bloque de tempo: BPM grande + nota de bloqueo a la izquierda; TAP 84x48 a la derecha -->
+    <section class="tempo-section" aria-label="Tempo en pulsaciones por minuto">
+      <div class="tempo-main">
+        <div class="bpm-group">
+          <input
+            id="bpm-input"
+            class="bpm-input"
+            type="number"
+            inputmode="numeric"
+            min="40"
+            max="240"
+            step="1"
+            value="120"
+            aria-label="Tempo en BPM"
+          >
+          <label class="bpm-label" for="bpm-input">BPM</label>
+        </div>
+      </div>
+
+      <button id="metronome-button" class="metronome-button" type="button" style="width:44px;height:48px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:16px;border:1px solid #232c3d;background:#111621;cursor:pointer" aria-label="Metrónomo durante la grabación" aria-pressed="true" title="Metrónomo">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 3h6l3 18H6L9 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 18 16.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="18" r="1.6" fill="currentColor"/>
+          <path class="metronome-off-line" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button id="tap-button" class="tap-button" type="button">
+        TAP
+      </button>
+    </section>
+
+    <!-- 3. Panel sutil de forma de onda con medidor de nivel integrado en la parte baja -->
+    <section class="wave-panel" aria-label="Forma de onda y nivel de entrada">
+      <span id="clip-badge" class="clip-badge" aria-live="polite">Saturación</span>
+      <canvas id="waveform-canvas" class="waveform-canvas" aria-label="Forma de onda"></canvas>
+      <div class="meter-track" aria-label="Nivel de entrada del micrófono">
+        <div id="level-fill" class="meter-fill"></div>
+      </div>
+    </section>
+
+    <!-- 4. Fila de especificaciones en dos líneas a la izquierda y píldora segmentada de latencia a la derecha -->
+    <section class="specs-row" aria-label="Especificaciones del micrófono y compensación de latencia">
+      <div class="latency-control" aria-label="Corrección de latencia en milisegundos">
+        <span class="latency-label">Latencia</span>
+        <button id="latency-down" class="latency-step" type="button" aria-label="Restar 5 milisegundos de latencia">−</button>
+        <span id="latency-value" class="latency-value">0 ms</span>
+        <button id="latency-up" class="latency-step" type="button" aria-label="Sumar 5 milisegundos de latencia">+</button>
+        <button id="calibrate-button" class="calibrate-button" type="button">Calibrar</button>
+      </div>
+    </section>
+
+    <!-- 5, 6 y 7. Estado/compás, control segmentado de 4 compases y 4 círculos centrados bajo cada compás -->
+    <section class="tracker" aria-label="Indicador de estado, compases y tiempos">
+      <div class="tracker-meta">
+        <span id="phase-label" class="phase-label">Reposo</span>
+        <span id="bar-counter" class="bar-counter">— / 4 compases</span>
+      </div>
+
+      <div class="bars-grid" role="group" aria-label="Compases del 1 al 4">
+        <div class="bar-step" data-bar="1">1</div>
+        <div class="bar-step" data-bar="2">2</div>
+        <div class="bar-step" data-bar="3">3</div>
+        <div class="bar-step" data-bar="4">4</div>
+      </div>
+
+      <div class="beats-grid" role="group" aria-label="Tiempos del compás">
+        <div class="beat-pad" data-beat="1">1</div>
+        <div class="beat-pad" data-beat="2">2</div>
+        <div class="beat-pad" data-beat="3">3</div>
+        <div class="beat-pad" data-beat="4">4</div>
+      </div>
+    </section>
+
+    <!-- 8. Rejilla uniforme de pistas (hasta 8, cada ficha 52 px con círculo de 30 px y cruz visible) -->
+    <section id="tracks-bar" class="tracks-bar" aria-label="Pistas grabadas">
+      <span class="tracks-empty">0 / 8 pistas</span>
+    </section>
+
+    <!-- 9. Botón circular REC dominante -->
+    <section class="record-center" aria-label="Control principal de grabación">
+      <button id="main-button" class="record-button" type="button">
+        <span id="main-dot" class="record-dot" aria-hidden="true"></span>
+        <span id="main-label">REC</span>
+      </button>
+    </section>
+
+    <!-- 10 y 11. Rejilla de 4 botones iguales de 52 px + línea de estado pegada debajo -->
+    <footer class="bottom-block">
+      <div class="action-slot" aria-label="Controles de pistas y reproducción">
+        <button id="transport-button" class="secondary-pill" type="button" hidden>
+          Detener
+        </button>
+        <button id="rerecord-button" class="secondary-pill" type="button" hidden>
+          Regrabar
+        </button>
+        <button id="undo-button" class="secondary-pill" type="button" hidden>
+          Deshacer
+        </button>
+        <button id="delete-all-button" class="secondary-pill is-danger" type="button" hidden>
+          Borrar todo
+        </button>
+      </div>
+
+      <div class="status-row">
+        <p id="status-text" class="status-text" aria-live="polite">
+          Listo para grabar la primera pista
+        </p>
+        <button id="export-button" class="export-pill" type="button" hidden>
+          Exportar
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="track-store.js?v=6" defer></script>
+  <script src="session-store.js?v=6" defer></script>
+  <script src="metronome.js?v=6" defer></script>
+  <script src="audio-recorder.js?v=6" defer></script>
+  <script src="latency-calibrator.js?v=6" defer></script>
+  <script src="waveform.js?v=6" defer></script>
+  <script src="wav-export.js?v=6" defer></script>
+  <script src="app.js?v=6" defer></script>
+</body>
+</html>
