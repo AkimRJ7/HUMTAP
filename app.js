@@ -951,6 +951,18 @@
   latencyUpBtn.addEventListener("click", () => adjustLatency(LATENCY_STEP_MS));
   calibrateButton.addEventListener("click", handleCalibrateLatency);
 
+  // Al salir de la app (otra app, pantalla bloqueada o cierre) el sonido se calla:
+  // el bucle se detiene y una toma o calibración en curso se cancela sin guardar.
+  function stopSoundWhenLeaving() {
+    if (appState === "playing" || appState === "calibrating" || isBusyState()) {
+      handleTransportAction();
+    }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") stopSoundWhenLeaving();
+  });
+  window.addEventListener("pagehide", stopSoundWhenLeaving);
+
   /**
    * Restaura la sesión guardada en IndexedDB al abrir o recargar, sin iniciar reproducción.
    */
