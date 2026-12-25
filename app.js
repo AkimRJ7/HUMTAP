@@ -957,11 +957,18 @@
     if (appState === "playing" || appState === "calibrating" || isBusyState()) {
       handleTransportAction();
     }
+    // Cinturón extra: suspender el reloj de audio calla cualquier resto programado.
+    // Al volver, ensureAudioContext() lo reactiva con la siguiente acción del usuario.
+    if (metronome.audioCtx && metronome.audioCtx.state === "running") {
+      metronome.audioCtx.suspend();
+    }
   }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") stopSoundWhenLeaving();
   });
   window.addEventListener("pagehide", stopSoundWhenLeaving);
+  window.addEventListener("blur", stopSoundWhenLeaving);
+  document.addEventListener("freeze", stopSoundWhenLeaving);
 
   /**
    * Restaura la sesión guardada en IndexedDB al abrir o recargar, sin iniciar reproducción.
