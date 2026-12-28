@@ -56,6 +56,7 @@
   const rerecordButton = document.getElementById("rerecord-button");
   const undoButton = document.getElementById("undo-button");
   const deleteAllButton = document.getElementById("delete-all-button");
+  const shareButton = document.getElementById("share-button");
   const exportButton = document.getElementById("export-button");
   const statusText = document.getElementById("status-text");
 
@@ -92,6 +93,28 @@
 
   function isBusyState() {
     return appState === "preparing" || appState === "countin" || appState === "recording" || appState === "calibrating";
+  }
+
+  // Enviar usa la hoja de compartir del sistema con los WAV sueltos (mezcla + pistas).
+  // El ZIP no se puede compartir así en Chrome Android, pero los WAV sí; por eso
+  // «Enviar» y «Exportar» conviven y cada uno hace lo que mejor sabe.
+  const canShareWavFiles = (() => {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File !== "function") {
+        return false;
+      }
+      const probe = new File([new Uint8Array(0)], "humtap.wav", { type: "audio/wav" });
+      return navigator.canShare({ files: [probe] });
+    } catch (err) {
+      return false;
+    }
+  })();
+
+  function syncExportControls(hasTracks, disabled) {
+    exportButton.hidden = !hasTracks;
+    exportButton.disabled = disabled;
+    shareButton.hidden = !hasTracks || !canShareWavFiles;
+    shareButton.disabled = disabled;
   }
 
   function renderMetronomeButton() {
@@ -215,22 +238,7 @@
     tracks.forEach((track) => {
       const chip = document.createElement("span");
       chip.className = "track-chip";
-      if (appState === "calibrating") {
-      mainButton.disabled = true;
-      mainButton.classList.add("is-active");
-      mainLabel.textContent = "Calibrando";
-      transportButton.hidden = false;
-      transportButton.textContent = "Detener";
-      rerecordButton.hidden = true;
-      undoButton.hidden = true;
-      deleteAllButton.hidden = true;
-      exportButton.hidden = !hasTracks;
-      exportButton.disabled = true;
-      clearDeleteConfirmation();
-      return;
-    }
-
-    if (appState === "playing") {
+      if (appState === "playing") {
         chip.classList.add("is-active-loop");
       }
 
@@ -332,7 +340,7 @@
       rerecordButton.hidden = true;
       undoButton.hidden = true;
       deleteAllButton.hidden = true;
-      exportButton.hidden = true;
+      syncExportControls(false, true);
       clearDeleteConfirmation();
       resetVisualTracker();
       return;
@@ -347,8 +355,7 @@
       rerecordButton.hidden = true;
       undoButton.hidden = true;
       deleteAllButton.hidden = true;
-      exportButton.hidden = !hasTracks;
-      exportButton.disabled = true;
+      syncExportControls(hasTracks, true);
       clearDeleteConfirmation();
       return;
     }
@@ -362,8 +369,21 @@
       rerecordButton.hidden = true;
       undoButton.hidden = true;
       deleteAllButton.hidden = true;
-      exportButton.hidden = !hasTracks;
-      exportButton.disabled = true;
+      syncExportControls(hasTracks, true);
+      clearDeleteConfirmation();
+      return;
+    }
+
+    if (appState === "calibrating") {
+      mainButton.disabled = true;
+      mainButton.classList.add("is-active");
+      mainLabel.textContent = "Calibrando";
+      transportButton.hidden = false;
+      transportButton.textContent = "Detener";
+      rerecordButton.hidden = true;
+      undoButton.hidden = true;
+      deleteAllButton.hidden = true;
+      syncExportControls(hasTracks, true);
       clearDeleteConfirmation();
       return;
     }
@@ -376,8 +396,7 @@
       rerecordButton.hidden = !hasTracks;
       undoButton.hidden = !hasTracks;
       deleteAllButton.hidden = !hasTracks;
-      exportButton.hidden = !hasTracks;
-      exportButton.disabled = !hasTracks;
+      syncExportControls(hasTracks, !hasTracks);
       return;
     }
 
@@ -389,8 +408,7 @@
       rerecordButton.hidden = !hasTracks;
       undoButton.hidden = !hasTracks;
       deleteAllButton.hidden = !hasTracks;
-      exportButton.hidden = !hasTracks;
-      exportButton.disabled = !hasTracks;
+      syncExportControls(hasTracks, !hasTracks);
       resetVisualTracker();
     }
   }
@@ -844,6 +862,63 @@
     }
   }
 
+  async function handleShareSession() {
+    if (trackStore.isEmpty()) {
+      statusText.textContent = "No hay pistas grabadas para enviar.";
+      return;
+    }
+    if (!canShareWavFiles) {
+      statusText.textContent = "Este navegador no puede enviar archivos. Usa Exportar.";
+      return;
+    }
+
+    let pkg;
+    try {
+      pkg = window.HUMTAPWavExporter.buildSessionZipPackage(
+        trackStore.getAll(),
+        currentBpm,
+        4,
+        new Date()
+      );
+    } catch (error) {
+      statusText.textContent =
+        "Error al preparar el envío: " + (error && error.message ? error.message : "no se pudieron crear los WAV.");
+      return;
+    }
+
+    // Nombre de sesión como prefijo: al llegar sueltos, mezcla y pistas se agrupan
+    // y se ordenan solos, con fecha y BPM visibles sin abrir nada.
+    const baseName = pkg.fileName.replace(/\.zip$/i, "");
+    const files = pkg.entries.map((entry) =>
+      new File([entry.data], baseName + "_" + entry.name, { type: "audio/wav" })
+    );
+
+    if (!navigator.canShare({ files: files })) {
+      statusText.textContent = "Este dispositivo no acepta enviar estos WAV. Usa Exportar.";
+      return;
+    }
+
+    shareButton.disabled = true;
+    exportButton.disabled = true;
+    try {
+      await navigator.share({
+        files: files,
+        title: "HUMTAP · " + currentBpm + " BPM"
+      });
+      statusText.textContent =
+        "Enviado: mezcla + " + pkg.trackCount + (pkg.trackCount === 1 ? " pista" : " pistas") +
+        " · " + currentBpm + " BPM";
+    } catch (error) {
+      statusText.textContent =
+        error && error.name === "AbortError"
+          ? "Envío cancelado. Tus pistas siguen aquí."
+          : "No se pudo enviar. Prueba Exportar para descargar el ZIP.";
+    } finally {
+      const hasTracks = !trackStore.isEmpty();
+      syncExportControls(hasTracks, !hasTracks || isBusyState());
+    }
+  }
+
   function handleTap() {
     if (tapButton.disabled) {
       return;
@@ -945,6 +1020,7 @@
   rerecordButton.addEventListener("click", () => startCaptureFlow("rerecord"));
   undoButton.addEventListener("click", handleUndoLastTrack);
   deleteAllButton.addEventListener("click", handleDeleteAllClick);
+  shareButton.addEventListener("click", handleShareSession);
   exportButton.addEventListener("click", handleExportZip);
 
   latencyDownBtn.addEventListener("click", () => adjustLatency(-LATENCY_STEP_MS));

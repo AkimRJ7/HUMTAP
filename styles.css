@@ -749,7 +749,7 @@ body {
   min-height: 22px;
 }
 
-.status-row:has(#export-button[hidden]) {
+.status-row:has(#export-button[hidden]):has(#share-button[hidden]) {
   justify-content: center;
 }
 
@@ -763,17 +763,17 @@ body {
   text-align: left;
 }
 
-.status-row:has(#export-button[hidden]) .status-text {
+.status-row:has(#export-button[hidden]):has(#share-button[hidden]) .status-text {
   text-align: center;
 }
 
-/* Píldora táctil de 44 px para Exportar cuando hay pistas */
+/* Píldoras táctiles de 44 px para Enviar y Exportar cuando hay pistas */
 .export-pill {
   flex-shrink: 0;
-  min-width: 84px;
+  min-width: 76px;
   height: 44px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 10px;
   border-radius: 14px;
   border: 1px solid rgba(56, 189, 248, 0.45);
   background-color: rgba(56, 189, 248, 0.12);
@@ -852,4 +852,8 @@ body {
   .tracks-bar:has(.track-chip:nth-child(4)) .track-remove {
     padding-left: 12px;
   }
+}
+
+.share-pill {
+  min-width: 68px;
 }

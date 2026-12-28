@@ -289,6 +289,9 @@
     return {
       fileName: fileName,
       zipBytes: zipBytes,
+      // Las mismas entradas WAV que van dentro del ZIP (mezcla + pistas), expuestas
+      // para poder enviarlas sueltas sin volver a codificar ni perder alineación.
+      entries: entries,
       trackCount: tracks.length,
       sampleRate: sampleRate,
       sampleCount: sampleCount,

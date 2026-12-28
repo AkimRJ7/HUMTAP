@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <main class="app" aria-label="HUMTAP grabadora multipista">
@@ -133,6 +133,9 @@
         <p id="status-text" class="status-text" aria-live="polite">
           Listo para grabar la primera pista
         </p>
+        <button id="share-button" class="export-pill share-pill" type="button" hidden>
+          Enviar
+        </button>
         <button id="export-button" class="export-pill" type="button" hidden>
           Exportar
         </button>
@@ -140,13 +143,13 @@
     </footer>
   </main>
 
-  <script src="track-store.js?v=10" defer></script>
-  <script src="session-store.js?v=10" defer></script>
-  <script src="metronome.js?v=10" defer></script>
-  <script src="audio-recorder.js?v=10" defer></script>
-  <script src="latency-calibrator.js?v=10" defer></script>
-  <script src="waveform.js?v=10" defer></script>
-  <script src="wav-export.js?v=10" defer></script>
-  <script src="app.js?v=10" defer></script>
+  <script src="track-store.js?v=11" defer></script>
+  <script src="session-store.js?v=11" defer></script>
+  <script src="metronome.js?v=11" defer></script>
+  <script src="audio-recorder.js?v=11" defer></script>
+  <script src="latency-calibrator.js?v=11" defer></script>
+  <script src="waveform.js?v=11" defer></script>
+  <script src="wav-export.js?v=11" defer></script>
+  <script src="app.js?v=11" defer></script>
 </body>
 </html>
