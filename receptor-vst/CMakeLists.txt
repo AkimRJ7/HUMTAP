@@ -30,6 +30,10 @@ target_sources(HUMTAPReceptor PRIVATE
     Source/PluginEditor.cpp
     Source/BuzonClient.cpp)
 
+if(MSVC)
+    target_compile_options(HUMTAPReceptor PRIVATE /utf-8)
+endif()
+
 target_compile_definitions(HUMTAPReceptor PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
