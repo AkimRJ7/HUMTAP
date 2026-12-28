@@ -58,6 +58,14 @@
   const deleteAllButton = document.getElementById("delete-all-button");
   const shareButton = document.getElementById("share-button");
   const exportButton = document.getElementById("export-button");
+  const studioButton = document.getElementById("studio-button");
+  const studioSendButton = document.getElementById("studio-send-button");
+  const pairingDialog = document.getElementById("pairing-dialog");
+  const pairingCodeInput = document.getElementById("pairing-code");
+  const pairingStatus = document.getElementById("pairing-status");
+  const pairingSaveButton = document.getElementById("pairing-save");
+  const pairingCancelButton = document.getElementById("pairing-cancel");
+  const pairingUnpairButton = document.getElementById("pairing-unpair");
   const statusText = document.getElementById("status-text");
 
   // Estados: "idle_empty" | "preparing" | "countin" | "recording" | "calibrating" | "playing" | "idle_with_tracks"
@@ -110,11 +118,26 @@
     }
   })();
 
+  // Emparejamiento con el buzón del DAW (paso 2): se guarda en el
+  // dispositivo; sin emparejar, la interfaz es la de siempre.
+  let studioPairing = window.HUMTAPBuzon ? window.HUMTAPBuzon.loadPairing() : null;
+
+  function renderStudioButton() {
+    // «Al DAW» en español; cuando haya versión en inglés, «To DAW».
+    // Evitamos «Al estudio» porque puede leerse «AI studio» y sonar a IA.
+    studioButton.textContent = studioPairing ? "DAW ✓" : "DAW";
+    studioButton.classList.toggle("is-paired", Boolean(studioPairing));
+    studioButton.disabled = isBusyState();
+  }
+
   function syncExportControls(hasTracks, disabled) {
     exportButton.hidden = !hasTracks;
     exportButton.disabled = disabled;
     shareButton.hidden = !hasTracks || !canShareWavFiles;
     shareButton.disabled = disabled;
+    studioSendButton.hidden = !hasTracks || !studioPairing;
+    studioSendButton.disabled = disabled;
+    renderStudioButton();
   }
 
   function renderMetronomeButton() {
@@ -900,6 +923,7 @@
 
     shareButton.disabled = true;
     exportButton.disabled = true;
+    studioSendButton.disabled = true;
     try {
       await navigator.share({
         files: files,
@@ -913,6 +937,97 @@
         error && error.name === "AbortError"
           ? "Envío cancelado. Tus pistas siguen aquí."
           : "No se pudo enviar. Prueba Exportar para descargar el ZIP.";
+    } finally {
+      const hasTracks = !trackStore.isEmpty();
+      syncExportControls(hasTracks, !hasTracks || isBusyState());
+    }
+  }
+
+  function openPairingDialog() {
+    pairingStatus.textContent = studioPairing
+      ? "Este móvil ya está emparejado con tu DAW."
+      : "";
+    pairingCodeInput.value = "";
+    pairingUnpairButton.hidden = !studioPairing;
+    if (typeof pairingDialog.showModal === "function") {
+      pairingDialog.showModal();
+    } else {
+      pairingDialog.setAttribute("open", "");
+    }
+  }
+
+  function closePairingDialog() {
+    if (typeof pairingDialog.close === "function") {
+      pairingDialog.close();
+    } else {
+      pairingDialog.removeAttribute("open");
+    }
+  }
+
+  function handleSavePairing() {
+    const pairing = window.HUMTAPBuzon.parsePairingCode(pairingCodeInput.value);
+    if (!pairing) {
+      pairingStatus.textContent = "Ese código no es válido. Copia el código completo del receptor.";
+      return;
+    }
+    try {
+      window.HUMTAPBuzon.savePairing(pairing);
+    } catch (err) {
+      pairingStatus.textContent = "No se pudo guardar en este dispositivo.";
+      return;
+    }
+    studioPairing = pairing;
+    closePairingDialog();
+    syncExportControls(!trackStore.isEmpty(), trackStore.isEmpty() || isBusyState());
+    statusText.textContent = "DAW emparejado. Ya puedes enviar con «Al DAW».";
+  }
+
+  function handleUnpair() {
+    window.HUMTAPBuzon.clearPairing();
+    studioPairing = null;
+    closePairingDialog();
+    syncExportControls(!trackStore.isEmpty(), trackStore.isEmpty() || isBusyState());
+    statusText.textContent = "DAW desemparejado.";
+  }
+
+  async function handleSendToStudio() {
+    if (trackStore.isEmpty()) {
+      statusText.textContent = "No hay pistas grabadas para enviar.";
+      return;
+    }
+    if (!studioPairing) {
+      openPairingDialog();
+      return;
+    }
+
+    let pkg;
+    try {
+      pkg = window.HUMTAPWavExporter.buildSessionZipPackage(
+        trackStore.getAll(),
+        currentBpm,
+        4,
+        new Date()
+      );
+    } catch (error) {
+      statusText.textContent =
+        "Error al preparar el envío: " + (error && error.message ? error.message : "no se pudo crear el paquete.");
+      return;
+    }
+
+    shareButton.disabled = true;
+    exportButton.disabled = true;
+    studioSendButton.disabled = true;
+    statusText.textContent = "Enviando al DAW…";
+    try {
+      await window.HUMTAPBuzon.sendToStudio(studioPairing, pkg.zipBytes);
+      statusText.textContent =
+        "En el buzón de tu DAW: mezcla + " + pkg.trackCount +
+        (pkg.trackCount === 1 ? " pista" : " pistas") + " · " + currentBpm + " BPM";
+    } catch (error) {
+      statusText.textContent =
+        error && error.status === 401
+          ? "El buzón rechazó el emparejamiento. Vuelve a emparejar desde «DAW»."
+          : "No se pudo llegar al buzón. Revisa la conexión y reinténtalo.";
     } finally {
       const hasTracks = !trackStore.isEmpty();
       syncExportControls(hasTracks, !hasTracks || isBusyState());
@@ -1022,6 +1137,11 @@
   deleteAllButton.addEventListener("click", handleDeleteAllClick);
   shareButton.addEventListener("click", handleShareSession);
   exportButton.addEventListener("click", handleExportZip);
+  studioButton.addEventListener("click", openPairingDialog);
+  studioSendButton.addEventListener("click", handleSendToStudio);
+  pairingSaveButton.addEventListener("click", handleSavePairing);
+  pairingCancelButton.addEventListener("click", closePairingDialog);
+  pairingUnpairButton.addEventListener("click", handleUnpair);
 
   latencyDownBtn.addEventListener("click", () => adjustLatency(-LATENCY_STEP_MS));
   latencyUpBtn.addEventListener("click", () => adjustLatency(LATENCY_STEP_MS));

@@ -749,7 +749,7 @@ body {
   min-height: 22px;
 }
 
-.status-row:has(#export-button[hidden]):has(#share-button[hidden]) {
+.status-row:has(#export-button[hidden]):has(#share-button[hidden]):has(#studio-send-button[hidden]) {
   justify-content: center;
 }
 
@@ -763,7 +763,7 @@ body {
   text-align: left;
 }
 
-.status-row:has(#export-button[hidden]):has(#share-button[hidden]) .status-text {
+.status-row:has(#export-button[hidden]):has(#share-button[hidden]):has(#studio-send-button[hidden]) .status-text {
   text-align: center;
 }
 
@@ -856,4 +856,125 @@ body {
 
 .share-pill {
   min-width: 68px;
+}
+
+/* Buzón del DAW: botón discreto en cabecera y diálogo de emparejamiento */
+.brand {
+  flex: 1;
+}
+
+.studio-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.studio-button.is-paired {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: var(--accent-cyan);
+}
+
+.studio-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.studio-pill {
+  min-width: 84px;
+  border-color: rgba(56, 189, 248, 0.75);
+  background-color: rgba(56, 189, 248, 0.2);
+}
+
+.pairing-dialog {
+  width: calc(100% - 40px);
+  max-width: 390px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background-color: var(--surface-elevated);
+  color: var(--text);
+  padding: 20px;
+}
+
+.pairing-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.pairing-title {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.pairing-text {
+  margin: 0 0 14px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.pairing-code {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  color: var(--text);
+  padding: 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.pairing-status {
+  min-height: 20px;
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  color: var(--accent-cyan);
+}
+
+.pairing-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pairing-primary,
+.pairing-secondary {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pairing-primary {
+  border: 1px solid rgba(56, 189, 248, 0.75);
+  background-color: rgba(56, 189, 248, 0.2);
+  color: var(--accent-cyan);
+}
+
+.pairing-secondary {
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-muted);
+}
+
+.pairing-secondary.is-danger {
+  margin-right: auto;
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.pairing-secondary[hidden] {
+  display: none;
 }

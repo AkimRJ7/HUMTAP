@@ -14,13 +14,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <main class="app" aria-label="HUMTAP grabadora multipista">
     <!-- 1. Cabecera alineada en una misma línea base -->
     <header class="header">
       <h1 class="brand">HUMTAP</h1>
+      <button id="studio-button" class="studio-button" type="button" aria-label="Emparejar con tu DAW">DAW</button>
       <button id="signature-button" class="signature-badge" type="button" aria-label="Compás. Tocar para cambiar">4/4</button>
     </header>
 
@@ -133,6 +134,9 @@
         <p id="status-text" class="status-text" aria-live="polite">
           Listo para grabar la primera pista
         </p>
+        <button id="studio-send-button" class="export-pill studio-pill" type="button" hidden>
+          Al DAW
+        </button>
         <button id="share-button" class="export-pill share-pill" type="button" hidden>
           Enviar
         </button>
@@ -143,13 +147,30 @@
     </footer>
   </main>
 
-  <script src="track-store.js?v=11" defer></script>
-  <script src="session-store.js?v=11" defer></script>
-  <script src="metronome.js?v=11" defer></script>
-  <script src="audio-recorder.js?v=11" defer></script>
-  <script src="latency-calibrator.js?v=11" defer></script>
-  <script src="waveform.js?v=11" defer></script>
-  <script src="wav-export.js?v=11" defer></script>
-  <script src="app.js?v=11" defer></script>
+  <!-- Emparejamiento con el buzón del DAW: se pega el código una sola vez -->
+  <dialog id="pairing-dialog" class="pairing-dialog" aria-label="Emparejar con tu DAW">
+    <h2 class="pairing-title">Enviar al DAW</h2>
+    <p class="pairing-text">
+      Pega el código de emparejamiento que muestra el receptor de tu DAW.
+      Solo se hace una vez; tus ideas viajarán cifradas a su buzón.
+    </p>
+    <textarea id="pairing-code" class="pairing-code" rows="4" placeholder="Código de emparejamiento" aria-label="Código de emparejamiento"></textarea>
+    <p id="pairing-status" class="pairing-status" aria-live="polite"></p>
+    <div class="pairing-actions">
+      <button id="pairing-unpair" class="pairing-secondary is-danger" type="button" hidden>Desemparejar</button>
+      <button id="pairing-cancel" class="pairing-secondary" type="button">Cerrar</button>
+      <button id="pairing-save" class="pairing-primary" type="button">Emparejar</button>
+    </div>
+  </dialog>
+
+  <script src="track-store.js?v=12" defer></script>
+  <script src="session-store.js?v=12" defer></script>
+  <script src="metronome.js?v=12" defer></script>
+  <script src="audio-recorder.js?v=12" defer></script>
+  <script src="latency-calibrator.js?v=12" defer></script>
+  <script src="waveform.js?v=12" defer></script>
+  <script src="wav-export.js?v=12" defer></script>
+  <script src="buzon-client.js?v=12" defer></script>
+  <script src="app.js?v=12" defer></script>
 </body>
 </html>
