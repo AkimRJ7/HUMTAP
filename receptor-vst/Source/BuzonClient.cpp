@@ -179,7 +179,7 @@ BuzonClient::RespuestaHttp BuzonClient::http(const juce::String& metodo,
         return respuesta;
     WinHttpSetTimeouts(sesion, 10000, 10000, 30000, 30000);
 
-    HINTERNET conexion = WinHttpConnect(sesion, url.getHostName().toWideCharPointer(),
+    HINTERNET conexion = WinHttpConnect(sesion, url.getDomain().toWideCharPointer(),
                                         INTERNET_DEFAULT_HTTPS_PORT, 0);
     if (conexion != nullptr)
     {
