@@ -11,7 +11,7 @@ HumtapReceptorEditor::HumtapReceptorEditor(HumtapReceptorProcessor& p)
     estado.setJustificationType(juce::Justification::centred);
     addAndMakeVisible(estado);
 
-    etiquetaActivacion.setText("Pega tu código de activación para crear tu buzón:",
+    etiquetaActivacion.setText(juce::String::fromUTF8("Pega tu código de activación para crear tu buzón:"),
                                juce::dontSendNotification);
     addAndMakeVisible(etiquetaActivacion);
     campoActivacion.setPasswordCharacter(0x2022);
@@ -26,7 +26,7 @@ HumtapReceptorEditor::HumtapReceptorEditor(HumtapReceptorProcessor& p)
         });
     };
 
-    etiquetaCodigo.setText("Código para el botón DAW del móvil:",
+    etiquetaCodigo.setText(juce::String::fromUTF8("Código para el botón DAW del móvil:"),
                            juce::dontSendNotification);
     addAndMakeVisible(etiquetaCodigo);
     campoCodigo.setReadOnly(true);
@@ -35,7 +35,7 @@ HumtapReceptorEditor::HumtapReceptorEditor(HumtapReceptorProcessor& p)
     addAndMakeVisible(botonCopiar);
     botonCopiar.onClick = [this] {
         juce::SystemClipboard::copyTextToClipboard(buzon.codigoEmparejamiento());
-        estado.setText("Código copiado.", juce::dontSendNotification);
+        estado.setText(juce::String::fromUTF8("Código copiado."), juce::dontSendNotification);
     };
 
     addAndMakeVisible(botonRecoger);
@@ -64,7 +64,7 @@ void HumtapReceptorEditor::enSegundoPlano(std::function<void()> trabajo)
     if (ocupado)
         return;
     ocupado = true;
-    estado.setText("Trabajando…", juce::dontSendNotification);
+    estado.setText(juce::String::fromUTF8("Trabajando…"), juce::dontSendNotification);
     juce::Thread::launch([this, trabajo] {
         trabajo();
         juce::MessageManager::callAsync([this] {
@@ -110,7 +110,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
         g.drawRoundedRectangle(fila.zona.toFloat(), 12.0f, 1.5f);
         g.setColour(juce::Colours::white);
         g.setFont(juce::FontOptions(15.0f, juce::Font::bold));
-        const auto texto = fila.idea.nombre + "  ·  "
+        const auto texto = fila.idea.nombre + juce::String::fromUTF8("  ·  ")
                            + juce::String(fila.idea.archivos.size())
                            + (fila.idea.archivos.size() == 1 ? " WAV" : " WAVs");
         g.drawText(texto, fila.zona.reduced(14, 0), juce::Justification::centredLeft);
@@ -119,7 +119,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
     {
         g.setColour(juce::Colour(0xff9aa5b8));
         g.setFont(juce::FontOptions(14.0f));
-        g.drawText("Aún no hay ideas. Graba una en el móvil y pulsa «Al DAW».",
+        g.drawText(juce::String::fromUTF8("Aún no hay ideas. Graba una en el móvil y pulsa «Al DAW»."),
                    getLocalBounds().removeFromBottom(120).reduced(20),
                    juce::Justification::centredTop);
     }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(HUMTAPReceptor VERSION 0.3.0)
+project(HUMTAPReceptor VERSION 0.3.1)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,6 +10,11 @@ FetchContent_Declare(JUCE
     GIT_TAG 8.0.4
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
+
+if(MSVC)
+    # Fuentes en UTF-8; los textos de la interfaz van con String::fromUTF8.
+    add_compile_options(/utf-8)
+endif()
 
 juce_add_plugin(HUMTAPReceptor
     COMPANY_NAME "HUMTAP"
@@ -29,10 +34,6 @@ target_sources(HUMTAPReceptor PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/BuzonClient.cpp)
-
-if(MSVC)
-    target_compile_options(HUMTAPReceptor PRIVATE /utf-8)
-endif()
 
 target_compile_definitions(HUMTAPReceptor PUBLIC
     JUCE_WEB_BROWSER=0

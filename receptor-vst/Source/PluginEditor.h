@@ -32,10 +32,10 @@ private:
     juce::Label estado;
     juce::Label etiquetaActivacion;
     juce::TextEditor campoActivacion;
-    juce::TextButton botonCrear { "Crear mi buzón" };
+    juce::TextButton botonCrear { juce::String::fromUTF8("Crear mi buzón") };
     juce::Label etiquetaCodigo;
     juce::TextEditor campoCodigo;
-    juce::TextButton botonCopiar { "Copiar código" };
+    juce::TextButton botonCopiar { juce::String::fromUTF8("Copiar código") };
     juce::TextButton botonRecoger { "Recoger ahora" };
     juce::Label etiquetaIdeas;
 
