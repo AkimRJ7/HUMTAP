@@ -457,6 +457,20 @@ int BuzonClient::recogerIdeas()
         juce::MemoryInputStream entrada(zipBytes, false);
         juce::ZipFile zip(entrada);
         bool ok = zip.getNumEntries() > 0;
+        int bpmSesion = 0;
+        for (int i = 0; i < zip.getNumEntries(); ++i)
+        {
+            const auto* entradaZip = zip.getEntry(i);
+            if (entradaZip != nullptr
+                && juce::File(entradaZip->filename).getFileName() == "sesion.json")
+            {
+                std::unique_ptr<juce::InputStream> flujo(zip.createStreamForEntry(i));
+                if (flujo != nullptr)
+                    bpmSesion = static_cast<int>(
+                        juce::JSON::parse(flujo->readEntireStreamAsString())
+                            .getProperty("bpm", 0));
+            }
+        }
         for (int i = 0; i < zip.getNumEntries() && ok; ++i)
         {
             const auto* entradaZip = zip.getEntry(i);
@@ -466,8 +480,10 @@ int BuzonClient::recogerIdeas()
                 ok = false;
                 break;
             }
-            const auto archivo = destino.getChildFile(
-                juce::File(entradaZip->filename).getFileName());
+            auto nombreArchivo = juce::File(entradaZip->filename).getFileName();
+            if (bpmSesion > 0 && nombreArchivo.endsWithIgnoreCase(".wav"))
+                nombreArchivo = juce::String(bpmSesion) + "BPM_" + nombreArchivo;
+            const auto archivo = destino.getChildFile(nombreArchivo);
             juce::FileOutputStream salida(archivo);
             ok = salida.openedOk() && salida.writeFromInputStream(*flujo, -1) > 0;
         }
@@ -501,14 +517,31 @@ juce::Array<BuzonClient::Idea> BuzonClient::ideasGuardadas() const
         Idea idea;
         idea.carpeta = subcarpetas[i];
         idea.nombre = subcarpetas[i].getFileName();
+        const auto sesionArchivo = subcarpetas[i].getChildFile("sesion.json");
+        if (sesionArchivo.existsAsFile())
+        {
+            const auto sesion = juce::JSON::parse(sesionArchivo.loadFileAsString());
+            const auto bpm = static_cast<int>(sesion.getProperty("bpm", 0));
+            if (bpm > 0)
+            {
+                const auto fechaHora = idea.nombre.substring(0, 10) + " "
+                                       + idea.nombre.substring(11, 13) + ":"
+                                       + idea.nombre.substring(13, 15);
+                idea.nombre = fechaHora + "  ·  " + juce::String(bpm) + " BPM  ·  "
+                              + sesion.getProperty("compas", "4/4").toString() + "  ·  "
+                              + juce::String(static_cast<int>(
+                                    sesion.getProperty("compases", 4)))
+                              + " compases";
+            }
+        }
         auto wavs = subcarpetas[i].findChildFiles(juce::File::findFiles, false, "*.wav");
         wavs.sort();
         // La mezcla primero: es la idea completa; luego las pistas.
         for (const auto& wav : wavs)
-            if (wav.getFileName().startsWithIgnoreCase("mezcla"))
+            if (wav.getFileName().containsIgnoreCase("mezcla"))
                 idea.archivos.add(wav.getFullPathName());
         for (const auto& wav : wavs)
-            if (!wav.getFileName().startsWithIgnoreCase("mezcla"))
+            if (!wav.getFileName().containsIgnoreCase("mezcla"))
                 idea.archivos.add(wav.getFullPathName());
         if (!idea.archivos.isEmpty())
             ideas.add(idea);

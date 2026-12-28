@@ -867,7 +867,8 @@
         trackStore.getAll(),
         currentBpm,
         4,
-        new Date()
+        new Date(),
+        currentSignature().label
       );
       window.HUMTAPWavExporter.triggerZipDownload(pkg);
 
@@ -901,7 +902,8 @@
         trackStore.getAll(),
         currentBpm,
         4,
-        new Date()
+        new Date(),
+        currentSignature().label
       );
     } catch (error) {
       statusText.textContent =
@@ -1006,7 +1008,8 @@
         trackStore.getAll(),
         currentBpm,
         4,
-        new Date()
+        new Date(),
+        currentSignature().label
       );
     } catch (error) {
       statusText.textContent =

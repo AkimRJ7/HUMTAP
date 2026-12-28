@@ -254,7 +254,7 @@
   /**
    * Construye el paquete ZIP completo en memoria con mezcla.wav y pista-N.wav.
    */
-  function buildSessionZipPackage(tracks, bpm, barsCount, dateObj) {
+  function buildSessionZipPackage(tracks, bpm, barsCount, dateObj, signatureLabel) {
     if (!tracks || tracks.length === 0) {
       throw new Error("No hay pistas grabadas para exportar.");
     }
@@ -283,7 +283,23 @@
     }
 
     const now = dateObj || new Date();
-    const zipBytes = createStoreZip(entries, now);
+    // Metadatos de la sesión para el receptor del DAW (bandeja con BPM y
+    // compás). Va solo dentro del ZIP; al compartir WAV sueltos no viaja.
+    const sesion = {
+      app: "HUMTAP",
+      version: 1,
+      fecha: now.toISOString(),
+      bpm: Math.round(bpm),
+      compas: signatureLabel || "4/4",
+      compases: barsCount || 4,
+      pistas: tracks.length,
+      sampleRate: sampleRate
+    };
+    const zipEntries = entries.concat([{
+      name: "sesion.json",
+      data: new TextEncoder().encode(JSON.stringify(sesion, null, 2))
+    }]);
+    const zipBytes = createStoreZip(zipEntries, now);
     const fileName = formatZipFilename(bpm, barsCount || 4, now);
 
     return {
