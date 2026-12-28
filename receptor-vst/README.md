@@ -2,7 +2,7 @@
 
 Receptor del buzón dentro del DAW. Primera prueba en FL Studio / Windows.
 
-## Hito 3A: spike de arrastre (actual)
+## Hito 3A: spike de arrastre (validado el 2026-12-28 en FL Studio 21)
 
 Plugin mínimo con JUCE: una ventana con un recuadro que, al arrastrar
 desde él, pone dos WAV de prueba (mezcla + pista, generados en
@@ -40,10 +40,17 @@ El plugin queda en
 4. Abrir su ventana, arrastrar desde el recuadro hasta la Playlist y
    soltar. Deben aparecer dos clips de audio alineados.
 
-## Hitos siguientes
+## Hito 3B: buzón propio en el PC (actual)
 
-- 3B: identidad del receptor generada en el PC, código de
-  emparejamiento, recogida/descifrado del buzón y guardado de ideas en
-  carpeta estable. La identidad y los tokens van en ajustes globales
-  del plugin, nunca en el estado del proyecto.
-- 3C: bandeja de proyectos recibidos con arrastre de mezcla y pistas.
+El plugin genera su identidad ECDH P-256 en el PC, crea su buzón en el
+relay con un código de activación (solo la primera vez), muestra el
+código de emparejamiento para el botón DAW del móvil y recoge las
+ideas: descarga, descifra (ECDH + HKDF + AES-GCM con BCrypt),
+descomprime y guarda los WAV en `Documentos/HUMTAP/ideas/`, desde
+donde se arrastran a la Playlist. La identidad y los tokens viven en
+`%APPDATA%/HUMTAP/receptor.json`, nunca en el estado del proyecto.
+Mientras la ventana está abierta, recoge solo cada 20 segundos.
+
+## Hito siguiente
+
+- 3C: metadatos de sesión (BPM, compases) en la bandeja y pulido.

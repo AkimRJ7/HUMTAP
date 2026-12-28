@@ -1,46 +1,5 @@
 #include "PluginEditor.h"
 
-namespace
-{
-// WAV mono 16 bits con un tono senoidal, escrito a mano para no depender
-// de formatos de JUCE en el spike.
-bool escribirWavTono(const juce::File& destino, double frecuencia, double segundos)
-{
-    constexpr int sampleRate = 48000;
-    const int numMuestras = static_cast<int>(sampleRate * segundos);
-    juce::MemoryOutputStream out;
-
-    auto escribirTexto = [&out](const char* texto) { out.write(texto, 4); };
-    auto escribirU32 = [&out](juce::uint32 v) { out.writeInt(static_cast<int>(v)); };
-    auto escribirU16 = [&out](juce::uint16 v) { out.writeShort(static_cast<short>(v)); };
-
-    const auto bytesDatos = static_cast<juce::uint32>(numMuestras * 2);
-    escribirTexto("RIFF");
-    escribirU32(36 + bytesDatos);
-    escribirTexto("WAVE");
-    escribirTexto("fmt ");
-    escribirU32(16);
-    escribirU16(1); // PCM
-    escribirU16(1); // mono
-    escribirU32(sampleRate);
-    escribirU32(sampleRate * 2);
-    escribirU16(2);
-    escribirU16(16);
-    escribirTexto("data");
-    escribirU32(bytesDatos);
-
-    for (int i = 0; i < numMuestras; ++i)
-    {
-        const double fase = juce::MathConstants<double>::twoPi * frecuencia * i / sampleRate;
-        const auto muestra = static_cast<juce::int16>(0.25 * 32767.0 * std::sin(fase));
-        out.writeShort(muestra);
-    }
-
-    destino.getParentDirectory().createDirectory();
-    return destino.replaceWithData(out.getData(), out.getDataSize());
-}
-} // namespace
-
 HumtapReceptorEditor::HumtapReceptorEditor(HumtapReceptorProcessor& p)
     : AudioProcessorEditor(&p), procesador(p)
 {
@@ -49,47 +8,159 @@ HumtapReceptorEditor::HumtapReceptorEditor(HumtapReceptorProcessor& p)
     titulo.setJustificationType(juce::Justification::centred);
     addAndMakeVisible(titulo);
 
-    ayuda.setText("Arrastra desde el recuadro hasta la Playlist de FL Studio",
-                  juce::dontSendNotification);
-    ayuda.setJustificationType(juce::Justification::centred);
-    addAndMakeVisible(ayuda);
+    estado.setJustificationType(juce::Justification::centred);
+    addAndMakeVisible(estado);
 
-    setSize(360, 260);
+    etiquetaActivacion.setText("Pega tu código de activación para crear tu buzón:",
+                               juce::dontSendNotification);
+    addAndMakeVisible(etiquetaActivacion);
+    campoActivacion.setPasswordCharacter(0x2022);
+    addAndMakeVisible(campoActivacion);
+    addAndMakeVisible(botonCrear);
+    botonCrear.onClick = [this] {
+        const auto activacion = campoActivacion.getText();
+        enSegundoPlano([this, activacion] {
+            const auto error = buzon.crearBuzon(activacion);
+            if (error.isNotEmpty())
+                estado.setText(error, juce::dontSendNotification);
+        });
+    };
+
+    etiquetaCodigo.setText("Código para el botón DAW del móvil:",
+                           juce::dontSendNotification);
+    addAndMakeVisible(etiquetaCodigo);
+    campoCodigo.setReadOnly(true);
+    campoCodigo.setMultiLine(true);
+    addAndMakeVisible(campoCodigo);
+    addAndMakeVisible(botonCopiar);
+    botonCopiar.onClick = [this] {
+        juce::SystemClipboard::copyTextToClipboard(buzon.codigoEmparejamiento());
+        estado.setText("Código copiado.", juce::dontSendNotification);
+    };
+
+    addAndMakeVisible(botonRecoger);
+    botonRecoger.onClick = [this] {
+        enSegundoPlano([this] { buzon.recogerIdeas(); });
+    };
+
+    etiquetaIdeas.setText("Tus ideas (arrastra a la Playlist):",
+                          juce::dontSendNotification);
+    addAndMakeVisible(etiquetaIdeas);
+
+    setSize(420, 520);
+    refrescar();
+    startTimer(20000); // recoger solo mientras la ventana está abierta
+    if (buzon.tieneIdentidad())
+        enSegundoPlano([this] { buzon.recogerIdeas(); });
+}
+
+HumtapReceptorEditor::~HumtapReceptorEditor()
+{
+    stopTimer();
+}
+
+void HumtapReceptorEditor::enSegundoPlano(std::function<void()> trabajo)
+{
+    if (ocupado)
+        return;
+    ocupado = true;
+    estado.setText("Trabajando…", juce::dontSendNotification);
+    juce::Thread::launch([this, trabajo] {
+        trabajo();
+        juce::MessageManager::callAsync([this] {
+            ocupado = false;
+            refrescar();
+        });
+    });
+}
+
+void HumtapReceptorEditor::timerCallback()
+{
+    if (buzon.tieneIdentidad() && !ocupado)
+        enSegundoPlano([this] { buzon.recogerIdeas(); });
+}
+
+void HumtapReceptorEditor::refrescar()
+{
+    const bool conBuzon = buzon.tieneIdentidad();
+    etiquetaActivacion.setVisible(!conBuzon);
+    campoActivacion.setVisible(!conBuzon);
+    botonCrear.setVisible(!conBuzon);
+    etiquetaCodigo.setVisible(conBuzon);
+    campoCodigo.setVisible(conBuzon);
+    botonCopiar.setVisible(conBuzon);
+    botonRecoger.setVisible(conBuzon);
+    etiquetaIdeas.setVisible(conBuzon);
+    if (conBuzon)
+        campoCodigo.setText(buzon.codigoEmparejamiento(), juce::dontSendNotification);
+    if (!ocupado && buzon.estado().isNotEmpty())
+        estado.setText(buzon.estado(), juce::dontSendNotification);
+    resized();
+    repaint();
 }
 
 void HumtapReceptorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(juce::Colour(0xff111621));
-    g.setColour(juce::Colour(0xff38bdf8));
-    g.drawRoundedRectangle(zonaArrastre.toFloat(), 16.0f, 2.0f);
-    g.setColour(juce::Colours::white);
-    g.setFont(juce::FontOptions(16.0f, juce::Font::bold));
-    g.drawText("Arrastrar mezcla + pista", zonaArrastre, juce::Justification::centred);
+    for (const auto& fila : filas)
+    {
+        g.setColour(juce::Colour(0xff171e2c));
+        g.fillRoundedRectangle(fila.zona.toFloat(), 12.0f);
+        g.setColour(juce::Colour(0xff38bdf8));
+        g.drawRoundedRectangle(fila.zona.toFloat(), 12.0f, 1.5f);
+        g.setColour(juce::Colours::white);
+        g.setFont(juce::FontOptions(15.0f, juce::Font::bold));
+        const auto texto = fila.idea.nombre + "  ·  "
+                           + juce::String(fila.idea.archivos.size())
+                           + (fila.idea.archivos.size() == 1 ? " WAV" : " WAVs");
+        g.drawText(texto, fila.zona.reduced(14, 0), juce::Justification::centredLeft);
+    }
+    if (buzon.tieneIdentidad() && filas.isEmpty())
+    {
+        g.setColour(juce::Colour(0xff9aa5b8));
+        g.setFont(juce::FontOptions(14.0f));
+        g.drawText("Aún no hay ideas. Graba una en el móvil y pulsa «Al DAW».",
+                   getLocalBounds().removeFromBottom(120).reduced(20),
+                   juce::Justification::centredTop);
+    }
 }
 
 void HumtapReceptorEditor::resized()
 {
     auto area = getLocalBounds().reduced(20);
     titulo.setBounds(area.removeFromTop(32));
-    ayuda.setBounds(area.removeFromTop(28));
-    area.removeFromTop(12);
-    zonaArrastre = area;
-}
+    estado.setBounds(area.removeFromTop(40));
+    area.removeFromTop(8);
 
-juce::StringArray HumtapReceptorEditor::archivosDePrueba()
-{
-    const auto carpeta = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
-                             .getChildFile("HUMTAP")
-                             .getChildFile("spike-arrastre");
-    const auto mezcla = carpeta.getChildFile("mezcla.wav");
-    const auto pista = carpeta.getChildFile("pista-1.wav");
+    if (!buzon.tieneIdentidad())
+    {
+        etiquetaActivacion.setBounds(area.removeFromTop(24));
+        campoActivacion.setBounds(area.removeFromTop(36));
+        area.removeFromTop(10);
+        botonCrear.setBounds(area.removeFromTop(40));
+        filas.clear();
+        return;
+    }
 
-    if (!mezcla.existsAsFile())
-        escribirWavTono(mezcla, 440.0, 8.0);
-    if (!pista.existsAsFile())
-        escribirWavTono(pista, 660.0, 8.0);
+    etiquetaCodigo.setBounds(area.removeFromTop(24));
+    campoCodigo.setBounds(area.removeFromTop(64));
+    area.removeFromTop(8);
+    auto filaBotones = area.removeFromTop(38);
+    botonCopiar.setBounds(filaBotones.removeFromLeft(filaBotones.getWidth() / 2 - 4));
+    filaBotones.removeFromLeft(8);
+    botonRecoger.setBounds(filaBotones);
+    area.removeFromTop(14);
+    etiquetaIdeas.setBounds(area.removeFromTop(24));
+    area.removeFromTop(6);
 
-    return { mezcla.getFullPathName(), pista.getFullPathName() };
+    filas.clear();
+    for (const auto& idea : buzon.ideasGuardadas())
+    {
+        if (area.getHeight() < 52)
+            break;
+        filas.add({ area.removeFromTop(52), idea });
+        area.removeFromTop(8);
+    }
 }
 
 void HumtapReceptorEditor::mouseDown(const juce::MouseEvent&)
@@ -99,13 +170,15 @@ void HumtapReceptorEditor::mouseDown(const juce::MouseEvent&)
 
 void HumtapReceptorEditor::mouseDrag(const juce::MouseEvent& evento)
 {
-    if (arrastreIniciado || !zonaArrastre.contains(evento.getPosition()))
+    if (arrastreIniciado || evento.getDistanceFromDragStart() < 8)
         return;
-    if (evento.getDistanceFromDragStart() < 8)
-        return;
-
-    arrastreIniciado = true;
-    // Arrastre externo nativo: FL Studio recibe los archivos como si
-    // vinieran del Explorador de Windows.
-    performExternalDragDropOfFiles(archivosDePrueba(), false);
+    for (const auto& fila : filas)
+    {
+        if (fila.zona.contains(evento.getPosition()))
+        {
+            arrastreIniciado = true;
+            performExternalDragDropOfFiles(fila.idea.archivos, false);
+            return;
+        }
+    }
 }

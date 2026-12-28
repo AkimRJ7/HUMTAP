@@ -2,16 +2,18 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "PluginProcessor.h"
+#include "BuzonClient.h"
 
-// Ventana del spike 3A: un área de arrastre que pone dos WAV de prueba en
-// el ratón para soltarlos en la Playlist de FL Studio. Lo que se valida
-// aquí es solo el arrastre externo múltiple; el buzón llega en el 3B.
+// Ventana del receptor (paso 3B): crear el buzón la primera vez, mostrar
+// el código de emparejamiento para el móvil y arrastrar las ideas
+// recibidas a la Playlist.
 class HumtapReceptorEditor final : public juce::AudioProcessorEditor,
-                                   public juce::DragAndDropContainer
+                                   public juce::DragAndDropContainer,
+                                   private juce::Timer
 {
 public:
     explicit HumtapReceptorEditor(HumtapReceptorProcessor&);
-    ~HumtapReceptorEditor() override = default;
+    ~HumtapReceptorEditor() override;
 
     void paint(juce::Graphics&) override;
     void resized() override;
@@ -19,14 +21,31 @@ public:
     void mouseDrag(const juce::MouseEvent&) override;
 
 private:
-    // Genera (una vez) los dos WAV de prueba en una carpeta estable y
-    // devuelve sus rutas. Estable importa: el DAW referencia los archivos.
-    juce::StringArray archivosDePrueba();
+    void timerCallback() override;
+    void refrescar();
+    void enSegundoPlano(std::function<void()> trabajo);
 
     HumtapReceptorProcessor& procesador;
+    BuzonClient buzon;
+
     juce::Label titulo;
-    juce::Label ayuda;
-    juce::Rectangle<int> zonaArrastre;
+    juce::Label estado;
+    juce::Label etiquetaActivacion;
+    juce::TextEditor campoActivacion;
+    juce::TextButton botonCrear { "Crear mi buzón" };
+    juce::Label etiquetaCodigo;
+    juce::TextEditor campoCodigo;
+    juce::TextButton botonCopiar { "Copiar código" };
+    juce::TextButton botonRecoger { "Recoger ahora" };
+    juce::Label etiquetaIdeas;
+
+    struct FilaIdea
+    {
+        juce::Rectangle<int> zona;
+        BuzonClient::Idea idea;
+    };
+    juce::Array<FilaIdea> filas;
+    bool ocupado = false;
     bool arrastreIniciado = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HumtapReceptorEditor)
