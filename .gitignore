@@ -5,3 +5,4 @@
 *.jks
 signing-key-info.txt
 *.zip
+receptor-vst/build/
