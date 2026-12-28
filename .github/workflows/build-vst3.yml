@@ -1,0 +1,23 @@
+name: Compilar HUMTAP Receptor VST3 (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'receptor-vst/**'
+      - '.github/workflows/build-vst3.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar CMake
+        run: cmake -S receptor-vst -B receptor-vst/build -A x64
+      - name: Compilar
+        run: cmake --build receptor-vst/build --config Release --target HUMTAPReceptor_VST3
+      - name: Subir el VST3 como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUMTAP-Receptor-VST3
+          path: receptor-vst/build/HUMTAPReceptor_artefacts/Release/VST3/**
