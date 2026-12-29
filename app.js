@@ -19,6 +19,7 @@
   const MAX_LATENCY_MS = 500;
   const LATENCY_STORAGE_KEY = "humtap-latency-ms";
   const METRONOME_STORAGE_KEY = "humtap-metronome";
+  const MONITOR_STORAGE_KEY = "humtap-monitor";
   const SIGNATURE_STORAGE_KEY = "humtap-signature";
   const SIGNATURES = [
     { label: "4/4", beats: 4 },
@@ -32,6 +33,7 @@
   const bpmInput = document.getElementById("bpm-input");
   const tapButton = document.getElementById("tap-button");
   const metronomeButton = document.getElementById("metronome-button");
+  const monitorButton = document.getElementById("monitor-button");
   const signatureButton = document.getElementById("signature-button");
 
   const waveformCanvas = document.getElementById("waveform-canvas");
@@ -74,6 +76,9 @@
   let currentBpm = 120;
   let latencyOffsetMs = 0; // Empieza en 0 ms por defecto
   let metronomeEnabled = true;
+  // Por defecto NO se escuchan las capas anteriores al grabar: sin auriculares
+  // se colarían en el micrófono. Quien grabe con auriculares puede activarlo.
+  let monitorEnabled = false;
   let signatureIndex = 0;
   let lastMicInfo = null;
 
@@ -139,6 +144,21 @@
     studioSendButton.hidden = !hasTracks || !studioPairing;
     studioSendButton.disabled = disabled;
     renderStudioButton();
+  }
+
+  function renderMonitorButton() {
+    if (!monitorButton) return;
+    monitorButton.classList.toggle("is-off", !monitorEnabled);
+    monitorButton.setAttribute("aria-pressed", String(monitorEnabled));
+    monitorButton.disabled = isBusyState();
+  }
+
+  function setMonitorEnabled(enabled, shouldSave) {
+    monitorEnabled = Boolean(enabled);
+    renderMonitorButton();
+    if (shouldSave) {
+      try { window.localStorage.setItem(MONITOR_STORAGE_KEY, monitorEnabled ? "on" : "off"); } catch (err) {}
+    }
   }
 
   function renderMetronomeButton() {
@@ -349,6 +369,7 @@
   function syncUIForState() {
     updateTempoLock();
     renderMetronomeButton();
+    renderMonitorButton();
     renderLatencyControl();
     renderTracksBar();
 
@@ -578,7 +599,7 @@
       recorder.armCapture(timing.recordStartTime, timing.recordDurationSec, timing.sampleRate, latencyOffsetMs);
 
       // Si hay capas anteriores, empiezan exactamente en `recordStartTime` junto al compás 1 de captura
-      if (referenceTracks.length > 0) {
+      if (referenceTracks.length > 0 && monitorEnabled) {
         await recorder.startTracksPlayback(referenceTracks, timing.recordStartTime, false);
       }
 
@@ -1175,6 +1196,16 @@
       : "Metrónomo solo en la cuenta de entrada.";
   });
 
+  if (monitorButton) {
+    monitorButton.addEventListener("click", () => {
+      if (isBusyState()) return;
+      setMonitorEnabled(!monitorEnabled, true);
+      statusText.textContent = monitorEnabled
+        ? "Escucharás las capas anteriores mientras grabas. Usa auriculares."
+        : "Capas anteriores en silencio mientras grabas.";
+    });
+  }
+
   mainButton.addEventListener("click", () => startCaptureFlow("add"));
 
   transportButton.addEventListener("click", handleTransportAction);
@@ -1273,6 +1304,11 @@
   }
 
   // Estado inicial limpio + restauración local y registro PWA
+  try {
+    setMonitorEnabled(window.localStorage.getItem(MONITOR_STORAGE_KEY) === "on", false);
+  } catch (err) {
+    setMonitorEnabled(false, false);
+  }
   try {
     setMetronomeEnabled(window.localStorage.getItem(METRONOME_STORAGE_KEY) !== "countin", false);
   } catch (err) {
