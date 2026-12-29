@@ -17,6 +17,11 @@ public:
         juce::File carpeta;
         juce::String nombre;
         juce::StringArray archivos; // rutas de los WAV, mezcla primero
+        juce::String fecha;         // "29/12 · 11:30"
+        int bpm = 0;
+        juce::String compas = "4/4";
+        int compases = 4;
+        juce::Array<float> picos;   // forma de onda de la mezcla, 0..1
     };
 
     BuzonClient();

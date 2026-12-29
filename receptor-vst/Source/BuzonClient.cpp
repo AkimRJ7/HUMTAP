@@ -513,6 +513,56 @@ int BuzonClient::recogerIdeas()
     return recibidas;
 }
 
+namespace
+{
+// Picos de un WAV PCM 16 bits mono (el formato que exporta HUMTAP),
+// para dibujar la miniatura de la idea sin cargar un lector de audio.
+juce::Array<float> picosDeWav(const juce::File& archivo, int columnas = 56)
+{
+    juce::Array<float> picos;
+    juce::MemoryBlock datos;
+    if (!archivo.loadFileAsData(datos) || datos.getSize() < 44)
+        return picos;
+    const auto* bytes = static_cast<const unsigned char*>(datos.getData());
+    // Buscar el trozo "data" (puede haber trozos extra antes).
+    size_t pos = 12;
+    size_t inicio = 0;
+    size_t tamano = 0;
+    while (pos + 8 <= datos.getSize())
+    {
+        const auto tam = static_cast<size_t>(bytes[pos + 4])
+                         | (static_cast<size_t>(bytes[pos + 5]) << 8)
+                         | (static_cast<size_t>(bytes[pos + 6]) << 16)
+                         | (static_cast<size_t>(bytes[pos + 7]) << 24);
+        if (std::memcmp(bytes + pos, "data", 4) == 0)
+        {
+            inicio = pos + 8;
+            tamano = juce::jmin(tam, datos.getSize() - inicio);
+            break;
+        }
+        pos += 8 + tam + (tam % 2);
+    }
+    if (tamano < 2)
+        return picos;
+    const auto muestras = tamano / 2;
+    for (int c = 0; c < columnas; ++c)
+    {
+        const auto desde = muestras * static_cast<size_t>(c) / columnas;
+        const auto hasta = juce::jmax(desde + 1,
+                                      muestras * static_cast<size_t>(c + 1) / columnas);
+        float maximo = 0.0f;
+        for (auto m = desde; m < hasta && m < muestras; m += 7)
+        {
+            const auto valor = static_cast<int16_t>(
+                bytes[inicio + m * 2] | (bytes[inicio + m * 2 + 1] << 8));
+            maximo = juce::jmax(maximo, std::abs(valor) / 32768.0f);
+        }
+        picos.add(juce::jlimit(0.04f, 1.0f, maximo));
+    }
+    return picos;
+}
+} // namespace
+
 juce::Array<BuzonClient::Idea> BuzonClient::ideasGuardadas() const
 {
     juce::Array<Idea> ideas;
@@ -531,19 +581,17 @@ juce::Array<BuzonClient::Idea> BuzonClient::ideasGuardadas() const
         if (sesionArchivo.existsAsFile())
         {
             const auto sesion = juce::JSON::parse(sesionArchivo.loadFileAsString());
-            const auto bpm = static_cast<int>(sesion.getProperty("bpm", 0));
-            if (bpm > 0)
-            {
-                const auto fechaHora = idea.nombre.substring(8, 10) + "/"
-                                       + idea.nombre.substring(5, 7) + " "
-                                       + idea.nombre.substring(11, 13) + ":"
-                                       + idea.nombre.substring(13, 15);
-                idea.nombre = fechaHora + juce::String::fromUTF8("  ·  ") + juce::String(bpm) + juce::String::fromUTF8(" BPM  ·  ")
-                              + sesion.getProperty("compas", "4/4").toString() + juce::String::fromUTF8("  ·  ")
-                              + juce::String(static_cast<int>(
-                                    sesion.getProperty("compases", 4)))
-                              + " compases";
-            }
+            idea.bpm = static_cast<int>(sesion.getProperty("bpm", 0));
+            idea.compas = sesion.getProperty("compas", "4/4").toString();
+            idea.compases = static_cast<int>(sesion.getProperty("compases", 4));
+            idea.fecha = idea.nombre.substring(8, 10) + "/"
+                         + idea.nombre.substring(5, 7)
+                         + juce::String::fromUTF8(" · ")
+                         + idea.nombre.substring(11, 13) + ":"
+                         + idea.nombre.substring(13, 15);
+            if (idea.bpm > 0)
+                idea.nombre = idea.fecha + juce::String::fromUTF8("  ·  ")
+                              + juce::String(idea.bpm) + " BPM";
         }
         auto wavs = subcarpetas[i].findChildFiles(juce::File::findFiles, false, "*.wav");
         wavs.sort();
@@ -555,7 +603,10 @@ juce::Array<BuzonClient::Idea> BuzonClient::ideasGuardadas() const
             if (!wav.getFileName().containsIgnoreCase("mezcla"))
                 idea.archivos.add(wav.getFullPathName());
         if (!idea.archivos.isEmpty())
+        {
+            idea.picos = picosDeWav(juce::File(idea.archivos[0]));
             ideas.add(idea);
+        }
     }
     return ideas;
 }

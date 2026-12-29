@@ -18,6 +18,8 @@ public:
     void resized() override;
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
+    void mouseMove(const juce::MouseEvent&) override;
+    void mouseExit(const juce::MouseEvent&) override;
 
 private:
     void timerCallback() override;
@@ -48,6 +50,7 @@ private:
     juce::Array<FilaIdea> filas;
     bool ocupado = false;
     bool arrastreIniciado = false;
+    int filaResaltada = -1;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HumtapReceptorEditor)
 };
