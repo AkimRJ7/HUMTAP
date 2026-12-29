@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HUMTAP — Capture the idea. Find it waiting in your DAW.</title>
 <meta name="description" content="HUMTAP is a minimal multitrack voice recorder for your phone. Record layers where inspiration strikes and send them encrypted straight to your DAW.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{--bg:#05070c;--panel:#0a0e16;--line:#1c2436;--text:#eef2f8;--muted:#93a1b8;--red:#ff3b30;--cyan:#38e1ff}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  body{font-weight:500;background:var(--bg);color:var(--text);font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
   a{color:inherit;text-decoration:none}
   .layout{display:grid;grid-template-columns:minmax(320px,34%) 1fr;min-height:100vh}
   /* Panel fijo izquierdo */
@@ -32,7 +33,7 @@
   @keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
   h1{position:relative;font-size:clamp(42px,4.6vw,68px);line-height:1.04;letter-spacing:-.02em;font-weight:800;margin:14px 0}
   h1 em{font-style:normal;color:var(--cyan)}
-  .sub{position:relative;color:var(--muted);line-height:1.55;font-size:15.5px;max-width:38ch}
+  .sub{position:relative;color:#aebacd;font-weight:500;line-height:1.55;font-size:15.5px;max-width:38ch}
   .cta{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 12px}
   .btn{padding:13px 20px;border-radius:6px;font-weight:700;font-size:14.5px;border:1px solid var(--line);transition:.25s}
   .btn.primary{background:#f4f7fb;color:#0a0e16;border-color:#f4f7fb}
@@ -42,30 +43,31 @@
   .note{position:relative;color:#5f6d84;font-size:12.5px;line-height:1.6}
   /* Columna derecha */
   .content{min-width:0}
-  nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(5,7,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto;align-items:stretch;background:rgba(5,7,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   nav a{padding:15px 18px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--line);transition:.2s}
   nav a:hover{color:var(--text);box-shadow:inset 0 -2px 0 var(--cyan)}
+  .navlabel{display:flex;align-items:center;padding:15px 18px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   nav a.dl{background:#f4f7fb;color:#0a0e16;text-align:center}
   section{padding:44px 40px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
   section.in{opacity:1;transform:none}
-  h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  h2{font-size:14px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:16px;margin-bottom:22px}
   h2::after{content:"";flex:1;height:1px;background:var(--line)}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));border:1px solid var(--line)}
   .cell{padding:22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);transition:.25s}
   .cell:hover{background:#0d1320}
-  .cell h3{font-size:16px;margin-bottom:8px}
-  .cell p{color:var(--muted);font-size:14px;line-height:1.55}
+  .cell h3{font-size:17px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+  .cell p{color:#aebacd;font-size:14.5px;font-weight:500;line-height:1.55}
   .led{font-family:"Courier New",monospace;font-weight:700;color:var(--red);text-shadow:0 0 12px rgba(255,59,48,.7);font-size:34px;letter-spacing:.06em}
   .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border:1px solid var(--line)}
   .step{padding:24px;border-right:1px solid var(--line);background:var(--panel)}
-  .step p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:10px}
+  .step p{color:#aebacd;font-size:14.5px;font-weight:500;line-height:1.55;margin-top:10px}
   .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 8px;font-family:"Courier New",monospace;font-size:12.5px;color:var(--text)}
   footer{padding:30px 40px 90px;color:#5f6d84;font-size:13px;line-height:1.7}
   footer a{color:var(--muted);text-decoration:underline}
   .marquee{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(5,7,12,.92);border-top:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:9px 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .marquee div{display:inline-block;animation:scroll 30s linear infinite}
   @keyframes scroll{to{transform:translateX(-50%)}}
-  @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{position:relative;height:auto;min-height:92vh}nav{grid-template-columns:repeat(4,1fr)}nav a{padding:13px 8px;text-align:center}}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{position:relative;height:auto;min-height:92vh}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}section{opacity:1;transform:none}}
 </style>
 </head>
@@ -89,7 +91,7 @@
 
   <main class="content">
     <nav>
-      <a href="#how">How</a><a href="#features">Features</a><a href="#privacy">Privacy</a>
+      <span class="navlabel">Minimal multitrack recorder · Phone → DAW</span>
       <a class="dl" href="https://github.com/AkimRJ7/HUMTAP/releases/latest">Download</a>
     </nav>
 
