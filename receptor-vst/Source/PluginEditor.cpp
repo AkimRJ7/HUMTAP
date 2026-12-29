@@ -439,6 +439,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
                juce::Justification::centredRight);
 
     // Lista con desplazamiento y entrada escalonada.
+    {
     juce::Graphics::ScopedSaveState recorteLista(g);
     g.reduceClipRegion(zonaLista);
     const auto progresoEntrada = static_cast<float>(ahora - inicioAnimacion);
@@ -538,6 +539,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
                               zonaF.getCentreY() - 10.0f + d * 9.0f, 3.6f, 3.6f);
         g.setOpacity(1.0f);
     }
+    } // fin del recorte de la lista
 
     if (filas.isEmpty())
     {
