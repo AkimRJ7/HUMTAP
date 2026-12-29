@@ -7,6 +7,9 @@ on:
       - 'receptor-vst/**'
       - '.github/workflows/build-vst3.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -21,3 +24,22 @@ jobs:
         with:
           name: HUMTAP-Receptor-VST3
           path: receptor-vst/build/HUMTAPReceptor_artefacts/Release/VST3/**
+      - name: Crear instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" receptor-vst\instalador.iss /O.
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: receptor-v0.7.0
+          name: HUMTAP Receiver 0.7.0
+          body: |
+            **HUMTAP Receiver** — ideas from your phone, straight into your DAW.
+
+            1. Run the installer (Windows, VST3).
+            2. Rescan plugins in your DAW and load **HUMTAP Receptor** on a mixer track.
+            3. Pair your phone with the 6-digit code and send with **To DAW**.
+
+            Free · No accounts · End-to-end encrypted.
+          files: HUMTAP-Receptor-0.7.0-Setup.exe
