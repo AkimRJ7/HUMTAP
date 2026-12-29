@@ -20,5 +20,26 @@
   },
   "startUrl": "/HUMTAP/",
   "themeColor": "#080b10",
-  "themeColorDark": "#080b10"
+  "themeColorDark": "#080b10",
+  "splashScreenFadeOutDuration": 300,
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://akimrj7.github.io/HUMTAP/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "webManifestUrl": "https://akimrj7.github.io/HUMTAP/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "displayOverride": [],
+  "shareTarget": null,
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": ""
 }
