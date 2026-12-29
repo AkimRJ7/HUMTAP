@@ -171,7 +171,41 @@
     return { packageId: packageId, encryptedBytes: envelope.length };
   }
 
+  // Relay por defecto para canjear el código corto: el móvil aún no conoce
+  // el buzón, así que pregunta al relay de HUMTAP. El payload devuelto trae
+  // ya la dirección definitiva dentro del código largo.
+  const DEFAULT_RELAY_URL = "https://humtap-buzon.akimrj7.workers.dev";
+
+  /**
+   * Canjea un código de 6 dígitos por el emparejamiento completo.
+   * Reintenta unas veces porque el almacén del relay puede tardar unos
+   * segundos en enseñar un código recién generado.
+   */
+  async function redeemShortCode(code) {
+    const limpio = String(code || "").replace(/\D/g, "");
+    if (!/^\d{6}$/.test(limpio)) return null;
+    for (let intento = 0; intento < 4; intento += 1) {
+      const response = await global.fetch(DEFAULT_RELAY_URL + "/v1/pairing/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: limpio })
+      });
+      if (response.ok) {
+        const datos = await response.json();
+        return parsePairingCode(datos.payload || "");
+      }
+      if (response.status !== 404 || intento === 3) {
+        const error = new Error("Código no válido o caducado.");
+        error.status = response.status;
+        throw error;
+      }
+      await new Promise((resolve) => global.setTimeout(resolve, 4000));
+    }
+    return null;
+  }
+
   global.HUMTAPBuzon = {
+    redeemShortCode: redeemShortCode,
     parsePairingCode: parsePairingCode,
     loadPairing: loadPairing,
     savePairing: savePairing,

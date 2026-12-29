@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <main class="app" aria-label="HUMTAP grabadora multipista">
@@ -151,10 +151,10 @@
   <dialog id="pairing-dialog" class="pairing-dialog" aria-label="Emparejar con tu DAW">
     <h2 class="pairing-title">Enviar al DAW</h2>
     <p class="pairing-text">
-      Pega el código de emparejamiento que muestra el receptor de tu DAW.
+      Escribe el código de 6 dígitos que muestra el receptor de tu DAW.
       Solo se hace una vez; tus ideas viajarán cifradas a su buzón.
     </p>
-    <textarea id="pairing-code" class="pairing-code" rows="4" placeholder="Código de emparejamiento" aria-label="Código de emparejamiento"></textarea>
+    <textarea id="pairing-code" class="pairing-code" rows="4" placeholder="123 456" inputmode="numeric" autocomplete="one-time-code" aria-label="Código de emparejamiento"></textarea>
     <p id="pairing-status" class="pairing-status" aria-live="polite"></p>
     <div class="pairing-actions">
       <button id="pairing-unpair" class="pairing-secondary is-danger" type="button" hidden>Desemparejar</button>
@@ -163,14 +163,14 @@
     </div>
   </dialog>
 
-  <script src="track-store.js?v=13" defer></script>
-  <script src="session-store.js?v=13" defer></script>
-  <script src="metronome.js?v=13" defer></script>
-  <script src="audio-recorder.js?v=13" defer></script>
-  <script src="latency-calibrator.js?v=13" defer></script>
-  <script src="waveform.js?v=13" defer></script>
-  <script src="wav-export.js?v=13" defer></script>
-  <script src="buzon-client.js?v=13" defer></script>
-  <script src="app.js?v=13" defer></script>
+  <script src="track-store.js?v=14" defer></script>
+  <script src="session-store.js?v=14" defer></script>
+  <script src="metronome.js?v=14" defer></script>
+  <script src="audio-recorder.js?v=14" defer></script>
+  <script src="latency-calibrator.js?v=14" defer></script>
+  <script src="waveform.js?v=14" defer></script>
+  <script src="wav-export.js?v=14" defer></script>
+  <script src="buzon-client.js?v=14" defer></script>
+  <script src="app.js?v=14" defer></script>
 </body>
 </html>

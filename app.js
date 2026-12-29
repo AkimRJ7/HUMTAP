@@ -966,10 +966,22 @@
     }
   }
 
-  function handleSavePairing() {
-    const pairing = window.HUMTAPBuzon.parsePairingCode(pairingCodeInput.value);
+  async function handleSavePairing() {
+    let pairing = window.HUMTAPBuzon.parsePairingCode(pairingCodeInput.value);
+    if (!pairing && /^\s*\d{3}[\s-]?\d{3}\s*$/.test(pairingCodeInput.value)) {
+      pairingStatus.textContent = "Comprobando el código…";
+      pairingSaveButton.disabled = true;
+      try {
+        pairing = await window.HUMTAPBuzon.redeemShortCode(pairingCodeInput.value);
+      } catch (err) {
+        pairingStatus.textContent = "Ese código no vale o ha caducado. Genera otro en el receptor.";
+        pairingSaveButton.disabled = false;
+        return;
+      }
+      pairingSaveButton.disabled = false;
+    }
     if (!pairing) {
-      pairingStatus.textContent = "Ese código no es válido. Copia el código completo del receptor.";
+      pairingStatus.textContent = "Escribe el código de 6 dígitos que muestra el receptor de tu DAW.";
       return;
     }
     try {

@@ -4,9 +4,8 @@
 #include "PluginProcessor.h"
 #include "BuzonClient.h"
 
-// Ventana del receptor (paso 3B): crear el buzón la primera vez, mostrar
-// el código de emparejamiento para el móvil y arrastrar las ideas
-// recibidas a la Playlist.
+// Ventana del receptor: crear el buzón la primera vez, emparejar el móvil
+// con un código de 6 dígitos y arrastrar las ideas recibidas a la Playlist.
 class HumtapReceptorEditor final : public juce::AudioProcessorEditor,
                                    public juce::DragAndDropContainer,
                                    private juce::Timer
@@ -29,15 +28,17 @@ private:
     BuzonClient buzon;
 
     juce::Label titulo;
+    juce::Label subtitulo;
     juce::Label estado;
     juce::Label etiquetaActivacion;
     juce::TextEditor campoActivacion;
     juce::TextButton botonCrear { juce::String::fromUTF8("Crear mi buzón") };
-    juce::Label etiquetaCodigo;
-    juce::TextEditor campoCodigo;
-    juce::TextButton botonCopiar { juce::String::fromUTF8("Copiar código") };
+    juce::Label codigoCorto;
+    juce::TextButton botonCodigoCorto { juce::String::fromUTF8("Emparejar móvil") };
+    juce::TextButton botonCopiarLargo { juce::String::fromUTF8("Copiar código largo") };
     juce::TextButton botonRecoger { "Recoger ahora" };
     juce::Label etiquetaIdeas;
+    juce::String textoCodigoCorto;
 
     struct FilaIdea
     {

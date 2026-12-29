@@ -168,7 +168,8 @@ juce::String BuzonClient::generarCodigoEmparejamiento(const juce::String& sender
 
 BuzonClient::RespuestaHttp BuzonClient::http(const juce::String& metodo,
                                              const juce::String& ruta,
-                                             const juce::String& token) const
+                                             const juce::String& token,
+                                             const juce::String& cuerpoJson) const
 {
     RespuestaHttp respuesta;
 #if JUCE_WINDOWS
@@ -197,8 +198,17 @@ BuzonClient::RespuestaHttp BuzonClient::http(const juce::String& metodo,
                                          static_cast<DWORD>(-1),
                                          WINHTTP_ADDREQ_FLAG_ADD);
             }
-            if (WinHttpSendRequest(peticion, WINHTTP_NO_ADDITIONAL_HEADERS, 0,
-                                   WINHTTP_NO_REQUEST_DATA, 0, 0, 0)
+            const auto cuerpo = cuerpoJson.toUTF8();
+            if (cuerpoJson.isNotEmpty())
+                WinHttpAddRequestHeaders(peticion, L"Content-Type: application/json",
+                                         static_cast<DWORD>(-1),
+                                         WINHTTP_ADDREQ_FLAG_ADD);
+            if (WinHttpSendRequest(
+                    peticion, WINHTTP_NO_ADDITIONAL_HEADERS, 0,
+                    cuerpoJson.isEmpty() ? WINHTTP_NO_REQUEST_DATA
+                                         : const_cast<char*>(cuerpo.getAddress()),
+                    static_cast<DWORD>(cuerpo.sizeInBytes() - 1),
+                    static_cast<DWORD>(cuerpo.sizeInBytes() - 1), 0)
                 && WinHttpReceiveResponse(peticion, nullptr))
             {
                 DWORD codigoHttp = 0;
@@ -225,7 +235,7 @@ BuzonClient::RespuestaHttp BuzonClient::http(const juce::String& metodo,
     }
     WinHttpCloseHandle(sesion);
 #else
-    juce::ignoreUnused(metodo, ruta, token);
+    juce::ignoreUnused(metodo, ruta, token, cuerpoJson);
 #endif
     return respuesta;
 }
@@ -548,4 +558,34 @@ juce::Array<BuzonClient::Idea> BuzonClient::ideasGuardadas() const
             ideas.add(idea);
     }
     return ideas;
+}
+
+juce::String BuzonClient::generarCodigoCorto()
+{
+    if (!identidadValida)
+    {
+        ultimoEstado = juce::String::fromUTF8("Primero crea tu buzón.");
+        return {};
+    }
+    auto* cuerpo = new juce::DynamicObject();
+    cuerpo->setProperty("payload", codigo);
+    const auto respuesta = http("POST", "/v1/mailboxes/" + mailboxId + "/pairing-code",
+                                receiverToken,
+                                juce::JSON::toString(juce::var(cuerpo)));
+    if (respuesta.status != 201)
+    {
+        ultimoEstado = juce::String::fromUTF8(
+                           "No se pudo generar el código (HTTP ")
+                       + juce::String(respuesta.status) + ").";
+        return {};
+    }
+    const auto corto = jsonDe(respuesta.cuerpo).getProperty("code", "").toString();
+    if (corto.length() != 6)
+    {
+        ultimoEstado = juce::String::fromUTF8("Respuesta inesperada del buzón.");
+        return {};
+    }
+    ultimoEstado = juce::String::fromUTF8(
+        "Escribe este código en el botón DAW del móvil. Caduca en 10 minutos.");
+    return corto.substring(0, 3) + " " + corto.substring(3);
 }

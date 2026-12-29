@@ -35,6 +35,11 @@ public:
     // si hubo error (ver estado()).
     int recogerIdeas();
 
+    // Genera un código de 6 dígitos (10 minutos, un solo uso) para
+    // emparejar el móvil sin pegar el código largo. Devuelve el código
+    // formateado "123 456" o "" si falló (ver estado()).
+    juce::String generarCodigoCorto();
+
     juce::Array<Idea> ideasGuardadas() const;
 
 private:
@@ -51,7 +56,8 @@ private:
     juce::String generarCodigoEmparejamiento(const juce::String& senderToken) const;
 
     RespuestaHttp http(const juce::String& metodo, const juce::String& ruta,
-                       const juce::String& token) const;
+                       const juce::String& token,
+                       const juce::String& cuerpoJson = {}) const;
     bool descifrarSobre(const juce::MemoryBlock& sobre, juce::MemoryBlock& claro) const;
 
     bool identidadValida = false;
