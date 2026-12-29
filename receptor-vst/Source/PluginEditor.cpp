@@ -469,7 +469,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
         g.setColour(textoSuave);
         g.setFont(fRegular(12.0f));
         g.drawText(fila.idea.compas + juce::String::fromUTF8("  ·  ")
-                       + juce::String(fila.idea.bars) + " bars"
+                       + juce::String(fila.idea.compases) + " bars"
                        + juce::String::fromUTF8("  ·  ")
                        + juce::String(fila.idea.archivos.size())
                        + (fila.idea.archivos.size() == 1 ? " WAV" : " WAVs"),
