@@ -1,6 +1,6 @@
 # HUMTAP
 
-## ▶ [Open the app](https://akimrj7.github.io/HUMTAP/) · [Abrir la app](https://akimrj7.github.io/HUMTAP/)
+## 🌐 [Website](https://akimrj7.github.io/HUMTAP/web/) · ▶ [Open the app](https://akimrj7.github.io/HUMTAP/) · [Download Android + DAW receiver](https://github.com/AkimRJ7/HUMTAP/releases/latest)
 
 **Capture the idea where it happens. Find it waiting in your DAW.**
 
