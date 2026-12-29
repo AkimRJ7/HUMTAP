@@ -21,11 +21,15 @@
   const METRONOME_STORAGE_KEY = "humtap-metronome";
   const MONITOR_STORAGE_KEY = "humtap-monitor";
   const SIGNATURE_STORAGE_KEY = "humtap-signature";
+  // beats = clicks por compás; unit = duración del click en negras;
+  // tapPulse = duración del pulso que marca el TAP en negras.
+  // El BPM siempre es de negra, como en un DAW: en 6/8 el click es corchea
+  // (media negra) y el pulso principal es negra con puntillo (1.5 negras).
   const SIGNATURES = [
-    { label: "4/4", beats: 4 },
-    { label: "3/4", beats: 3 },
-    { label: "6/8", beats: 6 },
-    { label: "2/4", beats: 2 }
+    { label: "4/4", beats: 4, unit: 1, tapPulse: 1 },
+    { label: "3/4", beats: 3, unit: 1, tapPulse: 1 },
+    { label: "6/8", beats: 6, unit: 0.5, tapPulse: 1.5 },
+    { label: "2/4", beats: 2, unit: 1, tapPulse: 1 }
   ];
   const DELETE_CONFIRM_MS = 3200;
 
@@ -331,7 +335,7 @@
 
   function setSignature(index, shouldSave) {
     signatureIndex = ((index % SIGNATURES.length) + SIGNATURES.length) % SIGNATURES.length;
-    metronome.setBeatsPerBar(currentSignature().beats);
+    metronome.setBeatsPerBar(currentSignature().beats, currentSignature().unit);
     signatureButton.textContent = currentSignature().label;
     renderBeatPads();
     if (shouldSave) {
@@ -1141,7 +1145,9 @@
       totalInterval += tapTimestamps[i] - tapTimestamps[i - 1];
     }
 
-    applyBpm(60000 / (totalInterval / (tapTimestamps.length - 1)), true, true);
+    // El TAP marca el pulso principal: en 6/8 es negra con puntillo,
+    // así que el BPM de negra es 1.5 veces el pulso marcado.
+    applyBpm(currentSignature().tapPulse * 60000 / (totalInterval / (tapTimestamps.length - 1)), true, true);
   }
 
   // Eventos de BPM y TAP

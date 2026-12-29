@@ -22,6 +22,9 @@
 
       this.bpm = 120;
       this.beatsPerBar = 4;
+      // Duración de cada click en negras: 1 en 4/4, 3/4, 2/4; 0.5 en 6/8
+      // (la corchea es media negra). El BPM siempre es de negra, como en un DAW.
+      this.beatUnit = 1;
       this.metronomeEnabled = true;
       this.isRunning = false;
       this.mode = "idle"; // "idle" | "record" | "loop"
@@ -70,9 +73,11 @@
       this.metronomeEnabled = Boolean(enabled);
     }
 
-    setBeatsPerBar(beats) {
+    setBeatsPerBar(beats, beatUnit) {
       const parsed = Math.round(Number(beats));
       if (parsed >= 2 && parsed <= 12) this.beatsPerBar = parsed;
+      const unit = Number(beatUnit);
+      if (Number.isFinite(unit) && unit > 0 && unit <= 2) this.beatUnit = unit;
     }
 
     get loopBeats() { return RECORD_BARS * this.beatsPerBar; }
@@ -94,7 +99,7 @@
       const recordDurationSec =
         typeof fixedRecordDurationSec === "number" && fixedRecordDurationSec > 0
           ? fixedRecordDurationSec
-          : this.loopBeats * (60.0 / this.bpm);
+          : this.loopBeats * this.beatUnit * (60.0 / this.bpm);
       const secondsPerBeat = recordDurationSec / this.loopBeats;
 
       const countInStartTime = this.audioCtx.currentTime + lead;
@@ -122,7 +127,7 @@
       this.currentStep = 0;
       this.visualQueue = [];
       this.lastDrawnStep = -1;
-      this.recordBeatDurationSec = beatDurationSec || (60.0 / this.bpm);
+      this.recordBeatDurationSec = beatDurationSec || (this.beatUnit * 60.0 / this.bpm);
       this.nextNoteTime = countInStartTime;
 
       this.masterGain.gain.cancelScheduledValues(this.audioCtx.currentTime);
@@ -279,6 +284,10 @@
       } else if (beatInBar === 1) {
         frequency = 1040;
         peakGain = 0.40;
+      } else if (this.beatUnit === 0.5 && beatInBar === 4) {
+        // Segundo pulso principal del 6/8 (negra con puntillo).
+        frequency = 960;
+        peakGain = 0.34;
       }
 
       osc.type = "triangle";
