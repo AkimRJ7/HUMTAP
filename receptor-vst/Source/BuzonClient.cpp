@@ -583,7 +583,7 @@ juce::Array<BuzonClient::Idea> BuzonClient::ideasGuardadas() const
             const auto sesion = juce::JSON::parse(sesionArchivo.loadFileAsString());
             idea.bpm = static_cast<int>(sesion.getProperty("bpm", 0));
             idea.compas = sesion.getProperty("compas", "4/4").toString();
-            idea.compases = static_cast<int>(sesion.getProperty("bars", 4));
+            idea.compases = static_cast<int>(sesion.getProperty("compases", 4));
             idea.fecha = idea.nombre.substring(8, 10) + "/"
                          + idea.nombre.substring(5, 7)
                          + juce::String::fromUTF8(" · ")
