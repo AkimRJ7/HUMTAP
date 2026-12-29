@@ -75,7 +75,6 @@ void cristal(juce::Graphics& g, juce::Rectangle<float> zona, float radio,
         zona.getCentreX(), zona.getY() + zona.getHeight() * 0.45f, false);
     g.setGradientFill(brillo);
     g.fillRect(zona);
-    g.restoreState();
 
     // Borde: luz arriba, sombra abajo.
     juce::ColourGradient bordeGrad(
@@ -539,7 +538,6 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
                               zonaF.getCentreY() - 10.0f + d * 9.0f, 3.6f, 3.6f);
         g.setOpacity(1.0f);
     }
-    g.restoreState();
 
     if (filas.isEmpty())
     {
