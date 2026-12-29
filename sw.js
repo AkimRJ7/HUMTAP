@@ -3,22 +3,22 @@
  * Cachea los recursos estáticos de la app para funcionar sin conexión tras la primera visita
  * y limpia automáticamente las cachés de versiones anteriores al activarse.
  */
-const CACHE_NAME = "humtap-v16";
+const CACHE_NAME = "humtap-v17";
 
 const APP_SHELL_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=16",
-  "./track-store.js?v=16",
-  "./session-store.js?v=16",
-  "./metronome.js?v=16",
-  "./audio-recorder.js?v=16",
-  "./latency-calibrator.js?v=16",
-  "./capture-worklet.js?v=16",
-  "./waveform.js?v=16",
-  "./wav-export.js?v=16",
-  "./buzon-client.js?v=16",
-  "./app.js?v=16",
+  "./styles.css?v=17",
+  "./track-store.js?v=17",
+  "./session-store.js?v=17",
+  "./metronome.js?v=17",
+  "./audio-recorder.js?v=17",
+  "./latency-calibrator.js?v=17",
+  "./capture-worklet.js?v=17",
+  "./waveform.js?v=17",
+  "./wav-export.js?v=17",
+  "./buzon-client.js?v=17",
+  "./app.js?v=17",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

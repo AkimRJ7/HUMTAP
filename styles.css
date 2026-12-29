@@ -43,6 +43,16 @@ input {
   user-select: text;
 }
 
+/* Los controles no heredan la fuente por defecto del navegador:
+   sin esto, botones y campos usarían la tipografía del dispositivo. */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 html,
 body {
   margin: 0;
