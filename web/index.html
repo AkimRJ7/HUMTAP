@@ -3,53 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HUMTAP — Capture the idea where it happens</title>
-<meta name="description" content="Minimal multitrack voice recorder for your phone. Send ideas encrypted, straight into your DAW.">
+<title>HUMTAP — Capture the idea. Find it waiting in your DAW.</title>
+<meta name="description" content="HUMTAP is a minimal multitrack voice recorder for your phone. Record layers where inspiration strikes and send them encrypted straight to your DAW.">
 <style>
-  @font-face{font-family:Inter;src:local("Inter");font-weight:100 900}
-  *{box-sizing:border-box;margin:0}
-  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#05080f;color:#f3f6fb;-webkit-font-smoothing:antialiased}
-  .halo{position:fixed;inset:0;background:radial-gradient(60% 45% at 50% -5%,rgba(56,189,248,.22),transparent 70%),linear-gradient(#0e1728,#05080f);z-index:-1}
-  main{max-width:880px;margin:0 auto;padding:64px 24px 80px;text-align:center}
-  .rec{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 6px rgba(239,68,68,.18);vertical-align:middle;margin-right:12px}
-  h1{font-size:clamp(2.6rem,7vw,4.2rem);letter-spacing:.14em;font-weight:800}
-  .tag{margin:18px auto 8px;font-size:clamp(1.15rem,3vw,1.5rem);font-weight:600}
-  .sub{color:#9db0c8;max-width:620px;margin:0 auto;line-height:1.6}
-  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:38px 0 14px}
-  a.btn{display:inline-block;padding:16px 28px;border-radius:16px;font-weight:700;text-decoration:none;font-size:1rem}
-  .primary{background:linear-gradient(#7dd3fc,#0369a1);color:#06283d;box-shadow:0 10px 30px rgba(56,189,248,.35)}
-  .ghost{border:1px solid rgba(255,255,255,.22);color:#fff;background:rgba(21,31,49,.7)}
-  .note{color:#647691;font-size:.9rem}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:56px;text-align:left}
-  .card{background:linear-gradient(rgba(34,49,77,.75),rgba(13,22,38,.9));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-  .card h2{font-size:1.05rem;margin-bottom:8px}
-  .card p{color:#9db0c8;line-height:1.55;font-size:.95rem}
-  .step{color:#38bdf8;font-weight:800;font-size:.8rem;letter-spacing:.12em}
-  footer{margin-top:64px;color:#647691;font-size:.9rem;line-height:1.7}
-  footer a{color:#7dd3fc;text-decoration:none}
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#05070c;--panel:#0a0e16;--line:#1c2436;--text:#eef2f8;--muted:#93a1b8;--red:#ff3b30;--cyan:#38e1ff}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .layout{display:grid;grid-template-columns:minmax(320px,34%) 1fr;min-height:100vh}
+  /* Panel fijo izquierdo */
+  .hero{position:sticky;top:0;height:100vh;padding:34px 36px;display:flex;flex-direction:column;overflow:hidden;
+    background:radial-gradient(600px 420px at 30% 34%,rgba(255,59,48,.16),transparent 60%),radial-gradient(520px 380px at 80% 90%,rgba(56,225,255,.10),transparent 60%),#070a11;
+    border-right:1px solid var(--line)}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+  .brand{position:relative;font-weight:800;letter-spacing:.14em;font-size:15px}
+  .brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:10px;box-shadow:0 0 14px var(--red);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .recwrap{position:relative;margin:auto 0 8px;text-align:left}
+  .rec{width:148px;height:148px;border-radius:50%;border:1px solid rgba(255,255,255,.14);
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.20),transparent 45%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    backdrop-filter:blur(6px);display:grid;place-items:center;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25)}
+  .rec b{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,var(--red) 60%,#c81e14);box-shadow:0 0 44px rgba(255,59,48,.65)}
+  .wave{position:relative;height:54px;margin:22px 0 4px;display:flex;align-items:center;gap:3px}
+  .wave span{flex:1;background:linear-gradient(180deg,var(--cyan),rgba(56,225,255,.15));border-radius:2px;animation:eq 1.6s ease-in-out infinite}
+  @keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+  h1{position:relative;font-size:clamp(34px,3.4vw,50px);line-height:1.04;letter-spacing:-.02em;font-weight:800;margin:14px 0}
+  h1 em{font-style:normal;color:var(--cyan)}
+  .sub{position:relative;color:var(--muted);line-height:1.55;font-size:15.5px;max-width:38ch}
+  .cta{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 12px}
+  .btn{padding:13px 20px;border-radius:6px;font-weight:700;font-size:14.5px;border:1px solid var(--line);transition:.25s}
+  .btn.primary{background:#f4f7fb;color:#0a0e16;border-color:#f4f7fb}
+  .btn.primary:hover{box-shadow:0 0 0 1px var(--red),0 0 26px rgba(255,59,48,.45)}
+  .btn.ghost{background:rgba(255,255,255,.03)}
+  .btn.ghost:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(56,225,255,.25)}
+  .note{position:relative;color:#5f6d84;font-size:12.5px;line-height:1.6}
+  /* Columna derecha */
+  .content{min-width:0}
+  nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(5,7,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav a{padding:15px 18px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--line);transition:.2s}
+  nav a:hover{color:var(--text);box-shadow:inset 0 -2px 0 var(--cyan)}
+  nav a.dl{background:#f4f7fb;color:#0a0e16;text-align:center}
+  section{padding:44px 40px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+  section.in{opacity:1;transform:none}
+  h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));border:1px solid var(--line)}
+  .cell{padding:22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);transition:.25s}
+  .cell:hover{background:#0d1320}
+  .cell h3{font-size:16px;margin-bottom:8px}
+  .cell p{color:var(--muted);font-size:14px;line-height:1.55}
+  .led{font-family:"Courier New",monospace;font-weight:700;color:var(--red);text-shadow:0 0 12px rgba(255,59,48,.7);font-size:34px;letter-spacing:.06em}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border:1px solid var(--line)}
+  .step{padding:24px;border-right:1px solid var(--line);background:var(--panel)}
+  .step p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:10px}
+  .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 8px;font-family:"Courier New",monospace;font-size:12.5px;color:var(--text)}
+  footer{padding:30px 40px 90px;color:#5f6d84;font-size:13px;line-height:1.7}
+  footer a{color:var(--muted);text-decoration:underline}
+  .marquee{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(5,7,12,.92);border-top:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:9px 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .marquee div{display:inline-block;animation:scroll 30s linear infinite}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{position:relative;height:auto;min-height:92vh}nav{grid-template-columns:repeat(4,1fr)}nav a{padding:13px 8px;text-align:center}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}section{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="halo"></div>
-<main>
-  <h1><span class="rec"></span>HUMTAP</h1>
-  <p class="tag">Capture the idea where it happens.<br>Find it waiting in your DAW.</p>
-  <p class="sub">A minimal multitrack recorder for your phone: tap the tempo, layer the parts you hear in your head, and send them encrypted straight into your DAW. No email, no Drive, no cables.</p>
-  <div class="cta">
-    <a class="btn primary" href="../">Open HUMTAP on your phone</a>
-    <a class="btn ghost" href="https://github.com/AkimRJ7/HUMTAP/releases/latest">Download the DAW receiver</a>
-    <a class="btn ghost" href="https://github.com/AkimRJ7/HUMTAP/releases/download/receptor-v0.7.0/HUMTAP-Android.apk">Download Android app</a>
-  </div>
-  <p class="note">Free · No accounts · End-to-end encrypted · Windows VST3, tested in FL Studio</p>
-  <section class="cards">
-    <div class="card"><p class="step">01 · RECORD</p><h2>One huge REC button</h2><p>Tap tempo, one-bar count-in, up to 8 voice layers with automatic latency calibration, so layers land on the beat.</p></div>
-    <div class="card"><p class="step">02 · SEND</p><h2>To DAW, encrypted</h2><p>Pair once with a 6-digit code. The mix and every track travel sealed to your studio inbox.</p></div>
-    <div class="card"><p class="step">03 · CREATE</p><h2>Drag it to the timeline</h2><p>Ideas wait in the receiver with tempo, time signature and waveform. Drag onto the Playlist and keep working.</p></div>
-  </section>
-  <footer>
-    Built by Akim Rodríguez, sound &amp; image engineer — building the tools he wishes existed.<br>
-    <a href="https://github.com/AkimRJ7/HUMTAP">Source on GitHub</a>
-  </footer>
-</main>
+<div class="layout">
+  <header class="hero">
+    <div class="brand"><i></i>HUMTAP</div>
+    <div class="recwrap">
+      <div class="rec"><b></b></div>
+      <div class="wave" id="wave"></div>
+      <h1>Capture the idea where it happens. Find it waiting <em>in your DAW.</em></h1>
+      <p class="sub">A minimal multitrack recorder for your phone. Layer the parts you hear in your head, press To DAW, and they land encrypted in your session — no email, no Drive, no cables.</p>
+      <div class="cta">
+        <a class="btn primary" href="../">Open HUMTAP</a>
+        <a class="btn ghost" href="https://github.com/AkimRJ7/HUMTAP/releases/download/receptor-v0.7.0/HUMTAP-Android.apk">Android app</a>
+        <a class="btn ghost" href="https://github.com/AkimRJ7/HUMTAP/releases/latest">DAW receiver</a>
+      </div>
+      <p class="note">Free · No accounts · End-to-end encrypted<br>Windows VST3 receiver, tested in FL Studio · iPhone: open the app and add it to your home screen</p>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav>
+      <a href="#how">How</a><a href="#features">Features</a><a href="#privacy">Privacy</a>
+      <a class="dl" href="https://github.com/AkimRJ7/HUMTAP/releases/latest">Download</a>
+    </nav>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><div class="led">01</div><p><strong>Record.</strong> Set the tempo with <span class="kbd">TAP</span> or type the BPM. One bar of count-in, then layer up to 8 voice takes, each on its own track.</p></div>
+        <div class="step"><div class="led">02</div><p><strong>Send.</strong> Press <strong>To DAW</strong>. The mix and every stem travel sealed to your studio mailbox, even if the PC is asleep.</p></div>
+        <div class="step"><div class="led">03</div><p><strong>Create.</strong> The receiver plugin shows your idea with tempo, time signature and bars. Drag it onto the timeline, aligned, and keep working.</p></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Features</h2>
+      <div class="grid">
+        <div class="cell"><h3>One huge REC</h3><p>Open, tempo, record, export. Nothing else in the way of the idea.</p></div>
+        <div class="cell"><h3>8 layers</h3><p>Separate, non-destructive tracks. Delete or re-record one without losing the rest.</p></div>
+        <div class="cell"><h3>Real time signatures</h3><p>4/4, 3/4, 6/8 and 2/4, with BPM counted like your DAW counts it.</p></div>
+        <div class="cell"><h3>Latency calibration</h3><p>Automatic per-device calibration so overdubs land on the beat, not near it.</p></div>
+        <div class="cell"><h3>No-headphones mode</h3><p>Previous layers stay silent while you record, so they never bleed into the new take. Headphones on? Flip the monitor.</p></div>
+        <div class="cell"><h3>Aligned WAVs</h3><p>Mix plus stems, mono 16-bit, same start sample, ready to drop at bar 1.</p></div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <div class="grid">
+        <div class="cell"><div class="led">E2E</div><p>Ideas are encrypted on your phone for your receiver only. The relay carries sealed envelopes it cannot read, for up to 7 days.</p></div>
+        <div class="cell"><div class="led">0</div><p>Accounts, trackers and ads. Pair once with a 6-digit code and you are done.</p></div>
+        <div class="cell"><div class="led">7d</div><p>Packages delete themselves after delivery or expiry. Your ideas live in your DAW folder, not in someone else's cloud.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      Built by <strong>Akim Rodríguez</strong>, sound &amp; image engineer building the tools he wishes existed.<br>
+      Source on <a href="https://github.com/AkimRJ7/HUMTAP">GitHub</a> · <a href="https://github.com/AkimRJ7/HUMTAP/releases/latest">Downloads</a>
+    </footer>
+  </main>
+</div>
+
+<div class="marquee"><div id="mq"></div></div>
+<script>
+  var wave=document.getElementById('wave'), heights=[18,32,48,26,54,38,20,44,30,52,24,40,34,50,22,36,46,28,42,32];
+  heights.forEach(function(h,i){var s=document.createElement('span');s.style.height=h+'px';s.style.animationDelay=(i*0.07)+'s';wave.appendChild(s);});
+  var items='Record anywhere · To DAW in one tap · End-to-end encrypted · No accounts · 8 layers · Aligned WAV stems · ';
+  document.getElementById('mq').textContent=items.repeat(4);
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.12});
+  document.querySelectorAll('section').forEach(function(s){io.observe(s);});
+</script>
 </body>
 </html>
