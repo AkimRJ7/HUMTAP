@@ -3,7 +3,7 @@
  * Cachea los recursos estáticos de la app para funcionar sin conexión tras la primera visita
  * y limpia automáticamente las cachés de versiones anteriores al activarse.
  */
-const CACHE_NAME = "humtap-v14";
+const CACHE_NAME = "humtap-v15";
 
 const APP_SHELL_FILES = [
   "./",

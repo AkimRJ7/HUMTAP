@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <main class="app" aria-label="HUMTAP grabadora multipista">
@@ -154,7 +154,15 @@
       Escribe el código de 6 dígitos que muestra el receptor de tu DAW.
       Solo se hace una vez; tus ideas viajarán cifradas a su buzón.
     </p>
-    <textarea id="pairing-code" class="pairing-code" rows="4" placeholder="123 456" inputmode="numeric" autocomplete="one-time-code" aria-label="Código de emparejamiento"></textarea>
+    <div class="pairing-digits" role="group" aria-label="Código de 6 dígitos">
+      <input id="pairing-digit-0" class="pairing-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Dígito 1">
+      <input id="pairing-digit-1" class="pairing-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Dígito 2">
+      <input id="pairing-digit-2" class="pairing-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Dígito 3">
+      <span class="pairing-separator" aria-hidden="true">–</span>
+      <input id="pairing-digit-3" class="pairing-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Dígito 4">
+      <input id="pairing-digit-4" class="pairing-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Dígito 5">
+      <input id="pairing-digit-5" class="pairing-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Dígito 6">
+    </div>
     <p id="pairing-status" class="pairing-status" aria-live="polite"></p>
     <div class="pairing-actions">
       <button id="pairing-unpair" class="pairing-secondary is-danger" type="button" hidden>Desemparejar</button>
@@ -163,14 +171,14 @@
     </div>
   </dialog>
 
-  <script src="track-store.js?v=14" defer></script>
-  <script src="session-store.js?v=14" defer></script>
-  <script src="metronome.js?v=14" defer></script>
-  <script src="audio-recorder.js?v=14" defer></script>
-  <script src="latency-calibrator.js?v=14" defer></script>
-  <script src="waveform.js?v=14" defer></script>
-  <script src="wav-export.js?v=14" defer></script>
-  <script src="buzon-client.js?v=14" defer></script>
-  <script src="app.js?v=14" defer></script>
+  <script src="track-store.js?v=15" defer></script>
+  <script src="session-store.js?v=15" defer></script>
+  <script src="metronome.js?v=15" defer></script>
+  <script src="audio-recorder.js?v=15" defer></script>
+  <script src="latency-calibrator.js?v=15" defer></script>
+  <script src="waveform.js?v=15" defer></script>
+  <script src="wav-export.js?v=15" defer></script>
+  <script src="buzon-client.js?v=15" defer></script>
+  <script src="app.js?v=15" defer></script>
 </body>
 </html>

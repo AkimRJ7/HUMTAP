@@ -918,18 +918,45 @@ body {
   color: var(--text-muted);
 }
 
-.pairing-code {
-  width: 100%;
-  border: 1px solid var(--border);
+.pairing-digits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 0 6px;
+}
+
+.pairing-digit {
+  width: 46px;
+  height: 62px;
+  border: 1.5px solid var(--border);
   border-radius: 14px;
   background-color: var(--surface);
   color: var(--text);
-  padding: 12px;
   font: inherit;
-  font-size: 0.8125rem;
-  resize: none;
-  -webkit-user-select: text;
-  user-select: text;
+  font-size: 1.9rem;
+  font-weight: 800;
+  text-align: center;
+  caret-color: var(--accent-cyan);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.pairing-digit:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+  transform: translateY(-2px);
+}
+
+.pairing-digit.is-filled {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: var(--accent-cyan);
+}
+
+.pairing-separator {
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  font-weight: 700;
 }
 
 .pairing-status {

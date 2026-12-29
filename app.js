@@ -61,7 +61,8 @@
   const studioButton = document.getElementById("studio-button");
   const studioSendButton = document.getElementById("studio-send-button");
   const pairingDialog = document.getElementById("pairing-dialog");
-  const pairingCodeInput = document.getElementById("pairing-code");
+  const pairingDigits = [0, 1, 2, 3, 4, 5].map((i) =>
+    document.getElementById("pairing-digit-" + i));
   const pairingStatus = document.getElementById("pairing-status");
   const pairingSaveButton = document.getElementById("pairing-save");
   const pairingCancelButton = document.getElementById("pairing-cancel");
@@ -945,11 +946,40 @@
     }
   }
 
+  pairingDigits.forEach((digit, index) => {
+    digit.addEventListener("input", () => {
+      const digitos = digit.value.replace(/\D/g, "");
+      if (digitos.length > 1) {
+        // Pegar el código entero reparte los dígitos y empareja solo.
+        digitos.slice(0, 6).split("").forEach((d, i) => {
+          pairingDigits[i].value = d;
+          pairingDigits[i].classList.add("is-filled");
+        });
+        pairingDigits[Math.min(digitos.length, 5)].focus();
+        if (digitos.length >= 6) handleSavePairing();
+        return;
+      }
+      digit.value = digitos;
+      digit.classList.toggle("is-filled", digitos !== "");
+      if (digitos && index < 5) pairingDigits[index + 1].focus();
+      if (digitos && pairingDigits.every((d) => d.value)) handleSavePairing();
+    });
+    digit.addEventListener("keydown", (event) => {
+      if (event.key === "Backspace" && !digit.value && index > 0) {
+        pairingDigits[index - 1].focus();
+        pairingDigits[index - 1].value = "";
+        pairingDigits[index - 1].classList.remove("is-filled");
+      }
+    });
+    digit.addEventListener("focus", () => digit.select && digit.select());
+  });
+
   function openPairingDialog() {
     pairingStatus.textContent = studioPairing
       ? "Este móvil ya está emparejado con tu DAW."
       : "";
-    pairingCodeInput.value = "";
+    pairingDigits.forEach((d) => { d.value = ""; d.classList.remove("is-filled"); });
+    setTimeout(() => pairingDigits[0].focus && pairingDigits[0].focus(), 60);
     pairingUnpairButton.hidden = !studioPairing;
     if (typeof pairingDialog.showModal === "function") {
       pairingDialog.showModal();
@@ -967,12 +997,13 @@
   }
 
   async function handleSavePairing() {
-    let pairing = window.HUMTAPBuzon.parsePairingCode(pairingCodeInput.value);
-    if (!pairing && /^\s*\d{3}[\s-]?\d{3}\s*$/.test(pairingCodeInput.value)) {
+    const codigoCorto = pairingDigits.map((d) => d.value).join("");
+    let pairing = null;
+    if (/^\d{6}$/.test(codigoCorto)) {
       pairingStatus.textContent = "Comprobando el código…";
       pairingSaveButton.disabled = true;
       try {
-        pairing = await window.HUMTAPBuzon.redeemShortCode(pairingCodeInput.value);
+        pairing = await window.HUMTAPBuzon.redeemShortCode(codigoCorto);
       } catch (err) {
         pairingStatus.textContent = "Ese código no vale o ha caducado. Genera otro en el receptor.";
         pairingSaveButton.disabled = false;
@@ -981,7 +1012,7 @@
       pairingSaveButton.disabled = false;
     }
     if (!pairing) {
-      pairingStatus.textContent = "Escribe el código de 6 dígitos que muestra el receptor de tu DAW.";
+      pairingStatus.textContent = "Completa los 6 dígitos que muestra el receptor de tu DAW.";
       return;
     }
     try {
