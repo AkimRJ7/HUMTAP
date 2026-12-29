@@ -254,7 +254,7 @@ juce::String BuzonClient::crearBuzon(const juce::String& codigoActivacion)
     Clave clave;
     if (!BCRYPT_SUCCESS(BCryptGenerateKeyPair(alg.handle, &clave.handle, 256, 0))
         || !BCRYPT_SUCCESS(BCryptFinalizeKeyPair(clave.handle, 0)))
-        return "No se pudo generar la identidad.";
+        return "Could not create the identity.";
 
     ULONG bytesBlob = 0;
     BCryptExportKey(clave.handle, nullptr, BCRYPT_ECCPRIVATE_BLOB, nullptr, 0, &bytesBlob, 0);
@@ -280,14 +280,14 @@ juce::String BuzonClient::crearBuzon(const juce::String& codigoActivacion)
     mailboxId = datosBuzon.getProperty("mailboxId", "").toString();
     receiverToken = datosBuzon.getProperty("receiverToken", "").toString();
     if (mailboxId.isEmpty() || receiverToken.isEmpty())
-        return "Respuesta inesperada del relay.";
+        return "Unexpected response from the relay.";
 
     const auto emisor = http("POST", "/v1/mailboxes/" + mailboxId + "/senders", receiverToken);
     if (emisor.status != 201)
-        return "No se pudo generar el emparejamiento (HTTP " + juce::String(emisor.status) + ").";
+        return "Could not create the pairing (HTTP " + juce::String(emisor.status) + ").";
     const auto senderToken = jsonDe(emisor.cuerpo).getProperty("senderToken", "").toString();
     if (senderToken.isEmpty())
-        return "Respuesta inesperada del relay.";
+        return "Unexpected response from the relay.";
 
     codigo = generarCodigoEmparejamiento(senderToken);
     identidadValida = true;
@@ -420,7 +420,7 @@ int BuzonClient::recogerIdeas()
 {
     if (!identidadValida)
     {
-        ultimoEstado = juce::String::fromUTF8("Primero crea tu buzón.");
+        ultimoEstado = juce::String::fromUTF8("Create your inbox first.");
         return -1;
     }
     const auto lista = http("GET", "/v1/mailboxes/" + mailboxId + "/packages", receiverToken);
@@ -432,7 +432,7 @@ int BuzonClient::recogerIdeas()
     const auto paquetes = jsonDe(lista.cuerpo).getProperty("packages", juce::var());
     if (!paquetes.isArray() || paquetes.getArray()->isEmpty())
     {
-        ultimoEstado = juce::String::fromUTF8("Buzón vacío. Envía una idea desde el móvil con «Al DAW».");
+        ultimoEstado = juce::String::fromUTF8("Inbox empty. Send an idea from your phone with “To DAW”.");
         return 0;
     }
 
@@ -508,8 +508,8 @@ int BuzonClient::recogerIdeas()
     }
 
     ultimoEstado = recibidas == 1
-                       ? "1 idea nueva en tu bandeja."
-                       : juce::String(recibidas) + " ideas nuevas en tu bandeja.";
+                       ? "1 new idea in your inbox."
+                       : juce::String(recibidas) + " new idea(s) in your inbox.";
     return recibidas;
 }
 
@@ -583,7 +583,7 @@ juce::Array<BuzonClient::Idea> BuzonClient::ideasGuardadas() const
             const auto sesion = juce::JSON::parse(sesionArchivo.loadFileAsString());
             idea.bpm = static_cast<int>(sesion.getProperty("bpm", 0));
             idea.compas = sesion.getProperty("compas", "4/4").toString();
-            idea.compases = static_cast<int>(sesion.getProperty("compases", 4));
+            idea.bars = static_cast<int>(sesion.getProperty("bars", 4));
             idea.fecha = idea.nombre.substring(8, 10) + "/"
                          + idea.nombre.substring(5, 7)
                          + juce::String::fromUTF8(" · ")
@@ -615,7 +615,7 @@ juce::String BuzonClient::generarCodigoCorto()
 {
     if (!identidadValida)
     {
-        ultimoEstado = juce::String::fromUTF8("Primero crea tu buzón.");
+        ultimoEstado = juce::String::fromUTF8("Create your inbox first.");
         return {};
     }
     auto* cuerpo = new juce::DynamicObject();
@@ -626,17 +626,17 @@ juce::String BuzonClient::generarCodigoCorto()
     if (respuesta.status != 201)
     {
         ultimoEstado = juce::String::fromUTF8(
-                           "No se pudo generar el código (HTTP ")
+                           "Could not generate the code (HTTP ")
                        + juce::String(respuesta.status) + ").";
         return {};
     }
     const auto corto = jsonDe(respuesta.cuerpo).getProperty("code", "").toString();
     if (corto.length() != 6)
     {
-        ultimoEstado = juce::String::fromUTF8("Respuesta inesperada del buzón.");
+        ultimoEstado = juce::String::fromUTF8("Unexpected response from the inbox.");
         return {};
     }
     ultimoEstado = juce::String::fromUTF8(
-        "Escribe este código en el botón DAW del móvil. Caduca en 10 minutos.");
+        "Enter this code in the DAW button on your phone. Expires in 10 minutes.");
     return corto.substring(0, 3) + " " + corto.substring(3);
 }

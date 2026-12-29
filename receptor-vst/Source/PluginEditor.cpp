@@ -240,7 +240,7 @@ void HumtapReceptorEditor::recalcularZonas()
     zonaSecundaria = fila;
     zonaCopiar = {};
     area.removeFromTop(24);
-    area.removeFromTop(22); // etiqueta TUS IDEAS
+    area.removeFromTop(22); // etiqueta YOUR IDEAS
     zonaLista = area;
 
     filas.clear();
@@ -324,13 +324,13 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
     g.drawText("HUMTAP", 44, 18, 180, 34, juce::Justification::centredLeft);
     g.setColour(textoSuave);
     g.setFont(fRegular(12.5f));
-    g.drawText(juce::String::fromUTF8("Tus ideas, directas a la Playlist"),
+    g.drawText(juce::String::fromUTF8("Your ideas, straight to the Playlist"),
                45, 50, 240, 20, juce::Justification::centredLeft);
 
     // Píldora de estado con pulso.
     const juce::String estadoTexto = !conBuzon
-        ? juce::String::fromUTF8("Sin emparejar")
-        : ocupado ? "Recogiendo" : "Conectado";
+        ? juce::String::fromUTF8("Not paired")
+        : ocupado ? "Collecting" : "Connected";
     const auto colorEstado = !conBuzon ? textoTenue : acento;
     g.setFont(fSemi(12.0f));
     const auto anchoPildora = 34 + g.getCurrentFont().getStringWidth(estadoTexto);
@@ -359,9 +359,9 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
         g.setColour(textoSuave);
         g.setFont(fRegular(13.0f));
         g.drawText(juce::String::fromUTF8(
-                       "Pega tu código de activación para crear tu buzón:"),
+                       "Paste your activation code to create your inbox:"),
                    22, 108, getWidth() - 44, 22, juce::Justification::centredLeft);
-        dibujarBoton(g, zonaCrear, juce::String::fromUTF8("Crear mi buzón"),
+        dibujarBoton(g, zonaCrear, juce::String::fromUTF8("Create my inbox"),
                      true, 3, ahora);
         return;
     }
@@ -388,13 +388,13 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
     }
 
     // ---- Acciones: recoger es la principal ya emparejado ----
-    dibujarBoton(g, zonaPrimaria, "Recoger ahora", true, 0, ahora);
-    dibujarBoton(g, zonaSecundaria, "Emparejar", false, 1, ahora);
+    dibujarBoton(g, zonaPrimaria, "Collect now", true, 0, ahora);
+    dibujarBoton(g, zonaSecundaria, "Pair", false, 1, ahora);
 
     // ---- Bandeja ----
     g.setColour(textoTenue);
     g.setFont(fBold(11.0f));
-    g.drawText("TUS IDEAS", zonaLista.getX(), zonaLista.getY() - 24, 120, 18,
+    g.drawText("YOUR IDEAS", zonaLista.getX(), zonaLista.getY() - 24, 120, 18,
                juce::Justification::centredLeft);
     int nuevas = 0;
     for (const auto& f : filas)
@@ -413,7 +413,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
     }
     g.setColour(textoTenue);
     g.setFont(fRegular(11.5f));
-    g.drawText(juce::String::fromUTF8("Arrastra una idea a la Playlist"),
+    g.drawText(juce::String::fromUTF8("Drag an idea to the Playlist"),
                zonaLista.getRight() - 220, zonaLista.getY() - 24, 220, 18,
                juce::Justification::centredRight);
 
@@ -457,7 +457,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
             g.fillRoundedRectangle(nueva, 9.5f);
             g.setColour(acentoClaro);
             g.setFont(fBold(10.5f));
-            g.drawText("NUEVA", nueva.toNearestInt(), juce::Justification::centred);
+            g.drawText("NEW", nueva.toNearestInt(), juce::Justification::centred);
         }
 
         // Fecha y metadatos.
@@ -469,7 +469,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
         g.setColour(textoSuave);
         g.setFont(fRegular(12.0f));
         g.drawText(fila.idea.compas + juce::String::fromUTF8("  ·  ")
-                       + juce::String(fila.idea.compases) + " compases"
+                       + juce::String(fila.idea.bars) + " bars"
                        + juce::String::fromUTF8("  ·  ")
                        + juce::String(fila.idea.archivos.size())
                        + (fila.idea.archivos.size() == 1 ? " WAV" : " WAVs"),
@@ -526,12 +526,12 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
         cristal(g, vacio.withHeight(150.0f), 18.0f, 0.7f);
         g.setColour(textoSuave);
         g.setFont(fSemi(14.0f));
-        g.drawText(juce::String::fromUTF8("Tu bandeja está vacía"),
+        g.drawText(juce::String::fromUTF8("Your inbox is empty"),
                    vacio.removeFromTop(84.0f).toNearestInt(),
                    juce::Justification::centredBottom);
         g.setColour(textoTenue);
         g.setFont(fRegular(12.5f));
-        g.drawText(juce::String::fromUTF8("Graba una idea en el móvil y pulsa «Al DAW»."),
+        g.drawText(juce::String::fromUTF8("Record an idea on your phone and tap “To DAW”."),
                    vacio.removeFromTop(30.0f).toNearestInt(),
                    juce::Justification::centredTop);
     }
