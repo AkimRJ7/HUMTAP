@@ -1107,6 +1107,7 @@
     }
 
     const now = performance.now();
+    metronome.playTapClick();
     tapButton.classList.add("is-tapped");
     if (tapFlashTimer) {
       window.clearTimeout(tapFlashTimer);

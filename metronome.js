@@ -220,6 +220,23 @@
       }
     }
 
+    /** Click inmediato al pulsar TAP: orienta el tempo de oído. */
+    async playTapClick() {
+      const ctx = await this.ensureAudioContext();
+      const time = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, time);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.30, time + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(time);
+      osc.stop(time + 0.04);
+    }
+
     scheduleBeat(stepIndex, time) {
       let phase = "loop";
       let barNumber = 1;
