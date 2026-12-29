@@ -127,7 +127,7 @@ void BuzonClient::cargarAjustes()
     identidadValida = mailboxId.isNotEmpty() && receiverToken.isNotEmpty()
                       && clavePrivadaD.isNotEmpty() && codigo.isNotEmpty();
     if (identidadValida)
-        ultimoEstado = juce::String::fromUTF8("Buzón listo. Envía una idea desde el móvil con «Al DAW».");
+        ultimoEstado = juce::String::fromUTF8("Inbox ready. Send an idea from your phone with “To DAW”.");
 }
 
 bool BuzonClient::guardarAjustes() const
@@ -250,7 +250,7 @@ juce::String BuzonClient::crearBuzon(const juce::String& codigoActivacion)
     Algoritmo alg;
     if (!BCRYPT_SUCCESS(BCryptOpenAlgorithmProvider(&alg.handle, BCRYPT_ECDH_P256_ALGORITHM,
                                                     nullptr, 0)))
-        return juce::String::fromUTF8("No se pudo abrir el proveedor criptográfico.");
+        return juce::String::fromUTF8("Could not open the cryptography provider.");
     Clave clave;
     if (!BCRYPT_SUCCESS(BCryptGenerateKeyPair(alg.handle, &clave.handle, 256, 0))
         || !BCRYPT_SUCCESS(BCryptFinalizeKeyPair(clave.handle, 0)))
@@ -274,7 +274,7 @@ juce::String BuzonClient::crearBuzon(const juce::String& codigoActivacion)
     // 2) Buzón en el relay y token de emisor para el móvil.
     const auto creado = http("POST", "/v1/mailboxes", codigoActivacion.trim());
     if (creado.status != 201)
-        return juce::String::fromUTF8("El relay rechazó crear el buzón (HTTP ") + juce::String(creado.status)
+        return juce::String::fromUTF8("The relay rejected inbox creation (HTTP ") + juce::String(creado.status)
                + juce::String::fromUTF8("). Revisa el código de activación.");
     const auto datosBuzon = jsonDe(creado.cuerpo);
     mailboxId = datosBuzon.getProperty("mailboxId", "").toString();
@@ -292,8 +292,8 @@ juce::String BuzonClient::crearBuzon(const juce::String& codigoActivacion)
     codigo = generarCodigoEmparejamiento(senderToken);
     identidadValida = true;
     if (!guardarAjustes())
-        return juce::String::fromUTF8("Buzón creado, pero no se pudo guardar la identidad en este PC.");
-    ultimoEstado = juce::String::fromUTF8("Buzón creado. Pega el código en el botón DAW del móvil.");
+        return juce::String::fromUTF8("Inbox created, but the identity could not be saved on this PC.");
+    ultimoEstado = juce::String::fromUTF8("Inbox created. Enter the code in the DAW button on your phone.");
     return {};
 #endif
 }
@@ -426,7 +426,7 @@ int BuzonClient::recogerIdeas()
     const auto lista = http("GET", "/v1/mailboxes/" + mailboxId + "/packages", receiverToken);
     if (lista.status != 200)
     {
-        ultimoEstado = juce::String::fromUTF8("No se pudo consultar el buzón (HTTP ") + juce::String(lista.status) + ").";
+        ultimoEstado = juce::String::fromUTF8("Could not check the inbox (HTTP ") + juce::String(lista.status) + ").";
         return -1;
     }
     const auto paquetes = jsonDe(lista.cuerpo).getProperty("packages", juce::var());
@@ -455,7 +455,7 @@ int BuzonClient::recogerIdeas()
         juce::MemoryBlock zipBytes;
         if (!descifrarSobre(descarga.cuerpo, zipBytes))
         {
-            ultimoEstado = juce::String::fromUTF8("Una idea no se pudo descifrar; queda en el buzón.");
+            ultimoEstado = juce::String::fromUTF8("An idea could not be decrypted; it stays in the inbox.");
             return recibidas > 0 ? recibidas : -1;
         }
 
@@ -499,7 +499,7 @@ int BuzonClient::recogerIdeas()
         }
         if (!ok)
         {
-            ultimoEstado = juce::String::fromUTF8("Una idea llegó dañada; queda en el buzón.");
+            ultimoEstado = juce::String::fromUTF8("An idea arrived damaged; it stays in the inbox.");
             return recibidas > 0 ? recibidas : -1;
         }
 
