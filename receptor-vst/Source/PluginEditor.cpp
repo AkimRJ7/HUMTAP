@@ -238,9 +238,8 @@ void HumtapReceptorEditor::recalcularZonas()
     zonaPrimaria = fila.removeFromLeft(fila.getWidth() * 58 / 100 - 5);
     fila.removeFromLeft(10);
     zonaSecundaria = fila;
-    area.removeFromTop(10);
-    zonaCopiar = area.removeFromTop(36);
-    area.removeFromTop(20);
+    zonaCopiar = {};
+    area.removeFromTop(24);
     area.removeFromTop(22); // etiqueta TUS IDEAS
     zonaLista = area;
 
@@ -391,26 +390,6 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
     // ---- Acciones: recoger es la principal ya emparejado ----
     dibujarBoton(g, zonaPrimaria, "Recoger ahora", true, 0, ahora);
     dibujarBoton(g, zonaSecundaria, "Emparejar", false, 1, ahora);
-
-    // Copiar código largo, discreto, con confirmación breve.
-    {
-        const bool copiado = ahora < copiadoHasta;
-        auto zona = zonaCopiar.toFloat();
-        if (zonaHover == 2 || copiado)
-            cristal(g, zona, 12.0f, 0.55f, copiado);
-        const auto color = copiado ? acentoClaro : textoSuave;
-        auto contenido = zona.reduced(14.0f, 0.0f);
-        if (copiado)
-            iconoCheck(g, contenido.removeFromLeft(22.0f).reduced(0.0f, 7.0f), color);
-        else
-            iconoCopiar(g, contenido.removeFromLeft(22.0f).reduced(0.0f, 7.0f), color);
-        g.setColour(color);
-        g.setFont(fSemi(12.5f));
-        g.drawText(copiado ? "Copiado"
-                           : juce::String::fromUTF8("Copiar código largo"),
-                   contenido.withTrimmedLeft(8.0f).toNearestInt(),
-                   juce::Justification::centredLeft);
-    }
 
     // ---- Bandeja ----
     g.setColour(textoTenue);
