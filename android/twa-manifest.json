@@ -1,0 +1,24 @@
+{
+  "appVersionCode": 1,
+  "appVersionName": "1.0.0",
+  "backgroundColor": "#080b10",
+  "display": "standalone",
+  "enableNotifications": false,
+  "generatorApp": "bubblewrap-cli",
+  "host": "akimrj7.github.io",
+  "iconUrl": "https://akimrj7.github.io/HUMTAP/icons/icon-512.png",
+  "launcherName": "HUMTAP",
+  "maskableIconUrl": "https://akimrj7.github.io/HUMTAP/icons/icon-maskable-512.png",
+  "name": "HUMTAP",
+  "navigationColor": "#080b10",
+  "navigationColorDark": "#080b10",
+  "packageId": "io.github.akimrj7.twa",
+  "shortcuts": [],
+  "signingKey": {
+    "alias": "my-key-alias",
+    "path": "./android.keystore"
+  },
+  "startUrl": "/HUMTAP/",
+  "themeColor": "#080b10",
+  "themeColorDark": "#080b10"
+}
