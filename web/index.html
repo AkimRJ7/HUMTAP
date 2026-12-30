@@ -14,7 +14,7 @@
   a{color:inherit;text-decoration:none}
   .layout{display:grid;grid-template-columns:minmax(320px,34%) 1fr;min-height:100vh}
   /* Panel fijo izquierdo */
-  .hero{position:sticky;top:0;height:100vh;padding:34px 36px;display:flex;flex-direction:column;overflow:hidden;
+  .hero{position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none;padding:34px 36px;display:flex;flex-direction:column;overflow:hidden;
     background:radial-gradient(600px 420px at 30% 34%,rgba(255,59,48,.16),transparent 60%),radial-gradient(520px 380px at 80% 90%,rgba(56,225,255,.10),transparent 60%),#070a11;
     border-right:1px solid var(--line)}
   .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
@@ -23,15 +23,15 @@
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
   @keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 60px rgba(255,59,48,.18),inset 0 1px 0 rgba(255,255,255,.25)}50%{transform:scale(1.035);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 110px rgba(255,59,48,.38),inset 0 1px 0 rgba(255,255,255,.25)}}
   @keyframes heartbeat{0%,100%{scale:1}12%{scale:1.07}24%{scale:1}36%{scale:1.05}48%{scale:1}}
-  .recwrap{position:relative;margin:4vh 0 8px;text-align:left}
-  .rec{width:min(300px,62vw);height:min(300px,62vw);margin:0 auto;animation:breathe 3.2s ease-in-out infinite;border-radius:50%;border:1px solid rgba(255,255,255,.14);
+  .recwrap{position:relative;margin:2vh 0 8px;text-align:left}
+  .rec{width:min(300px,62vw,34vh);height:min(300px,62vw,34vh);margin:0 auto;animation:breathe 3.2s ease-in-out infinite;border-radius:50%;border:1px solid rgba(255,255,255,.14);
     background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.20),transparent 45%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
     backdrop-filter:blur(6px);display:grid;place-items:center;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25)}
   .rec b{width:46%;height:46%;transition:transform .18s ease-out;animation:heartbeat 1.6s ease-in-out infinite;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,var(--red) 60%,#c81e14);box-shadow:0 0 44px rgba(255,59,48,.65)}
   .wave{position:relative;height:54px;margin:22px 0 4px;display:flex;align-items:center;gap:3px}
   .wave span{flex:1;background:linear-gradient(180deg,var(--cyan),rgba(56,225,255,.15));border-radius:2px;animation:eq 1.6s ease-in-out infinite}
   @keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
-  h1{position:relative;font-size:clamp(42px,4.6vw,68px);line-height:1.04;letter-spacing:-.02em;font-weight:800;margin:14px 0}
+  h1{position:relative;font-size:clamp(36px,min(4.6vw,6.2vh),68px);line-height:1.04;letter-spacing:-.02em;font-weight:800;margin:14px 0}
   h1 em{font-style:normal;color:var(--cyan)}
   .sub{position:relative;color:#aebacd;font-weight:500;line-height:1.55;font-size:15.5px;max-width:38ch}
   .cta{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 12px}
