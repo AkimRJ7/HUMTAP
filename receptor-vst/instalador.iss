@@ -1,6 +1,6 @@
 ; Instalador de HUMTAP Receptor (Inno Setup). Lo compila GitHub Actions.
 #define Nombre "HUMTAP Receptor"
-#define Version "0.7.0"
+#define Version "0.8.0"
 
 [Setup]
 AppName={#Nombre}

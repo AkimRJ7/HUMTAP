@@ -219,7 +219,7 @@ void HumtapReceptorEditor::recalcularZonas()
     auto area = getLocalBounds().reduced(22, 0);
     area.removeFromTop(104); // cabecera
     const bool conBuzon = buzon.tieneIdentidad();
-    campoActivacion.setVisible(!conBuzon);
+    campoActivacion.setVisible(false); // ya no hace falta código de activación
     if (!conBuzon)
     {
         area.removeFromTop(30);
@@ -359,7 +359,7 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
         g.setColour(textoSuave);
         g.setFont(fRegular(13.0f));
         g.drawText(juce::String::fromUTF8(
-                       "Paste your activation code to create your inbox:"),
+                       "Create your free inbox to start receiving ideas:"),
                    22, 108, getWidth() - 44, 22, juce::Justification::centredLeft);
         dibujarBoton(g, zonaCrear, juce::String::fromUTF8("Create my inbox"),
                      true, 3, ahora);
@@ -656,9 +656,8 @@ void HumtapReceptorEditor::mouseUp(const juce::MouseEvent& evento)
     }
     else if (soltada == 3)
     {
-        const auto activacion = campoActivacion.getText();
-        enSegundoPlano([this, activacion] {
-            const auto error = buzon.crearBuzon(activacion);
+        enSegundoPlano([this] {
+            const auto error = buzon.crearBuzon("");
             if (error.isNotEmpty())
                 mensajeEstado = error;
         });
