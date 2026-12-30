@@ -327,23 +327,41 @@ void HumtapReceptorEditor::paint(juce::Graphics& g)
     g.drawText(juce::String::fromUTF8("Your ideas, straight to the Playlist"),
                45, 50, 240, 20, juce::Justification::centredLeft);
 
-    // Píldora de estado con pulso.
-    const juce::String estadoTexto = !conBuzon
-        ? juce::String::fromUTF8("Not paired")
-        : ocupado ? "Collecting" : "Connected";
-    const auto colorEstado = !conBuzon ? textoTenue : acento;
-    g.setFont(fSemi(12.0f));
-    const auto anchoPildora = 34 + g.getCurrentFont().getStringWidth(estadoTexto);
-    juce::Rectangle<float> pildora(static_cast<float>(getWidth() - 22 - anchoPildora),
-                                   24.0f, static_cast<float>(anchoPildora), 30.0f);
-    cristal(g, pildora, 15.0f, 0.7f);
+    // Dos píldoras: Paired (dispositivo emparejado) e Inbox (buzón).
+    // Apagada = píldora entera tenue; encendida = cristal vivo y punto pulsante.
+    const bool emparejado = conBuzon && buzon.codigoEmparejamiento().isNotEmpty();
+    const bool buzonOk = conBuzon;
     const auto pulso = 0.55f + 0.45f * std::sin(static_cast<float>(ahora % 1600)
                                                  / 1600.0f * juce::MathConstants<float>::twoPi);
-    g.setColour(colorEstado.withAlpha(conBuzon ? pulso : 0.8f));
-    g.fillEllipse(pildora.getX() + 12.0f, pildora.getCentreY() - 4.0f, 8.0f, 8.0f);
-    g.setColour(juce::Colours::white);
-    g.drawText(estadoTexto, pildora.withTrimmedLeft(26).toNearestInt(),
-               juce::Justification::centredLeft);
+    g.setFont(fSemi(11.5f));
+    auto dibujarPildora = [&](float derecha, const char* texto, bool encendida) {
+        const auto ancho = 32 + g.getCurrentFont().getStringWidth(texto);
+        juce::Rectangle<float> pildora(derecha - static_cast<float>(ancho), 24.0f,
+                                       static_cast<float>(ancho), 30.0f);
+        if (encendida)
+        {
+            cristal(g, pildora, 15.0f, 0.7f);
+            g.setColour(acento.withAlpha(pulso));
+            g.fillEllipse(pildora.getX() + 11.0f, pildora.getCentreY() - 4.0f, 8.0f, 8.0f);
+            g.setColour(juce::Colours::white);
+        }
+        else
+        {
+            g.setColour(juce::Colour(0xff141a26));
+            g.fillRoundedRectangle(pildora, 15.0f);
+            g.setColour(juce::Colour(0xff2a3347));
+            g.drawRoundedRectangle(pildora.reduced(0.5f), 15.0f, 1.0f);
+            g.setColour(juce::Colour(0xff3d475e));
+            g.fillEllipse(pildora.getX() + 11.0f, pildora.getCentreY() - 4.0f, 8.0f, 8.0f);
+            g.setColour(juce::Colour(0xff5a657d));
+        }
+        g.drawText(texto, pildora.withTrimmedLeft(25).toNearestInt(),
+                   juce::Justification::centredLeft);
+        return pildora.getX() - 8.0f;
+    };
+    const float borde = static_cast<float>(getWidth() - 22);
+    const float trasInbox = dibujarPildora(borde, ocupado ? "Collecting" : "Inbox", buzonOk);
+    dibujarPildora(trasInbox, "Paired", emparejado);
 
     // Mensaje de estado bajo la cabecera.
     if (mensajeEstado.isNotEmpty())
