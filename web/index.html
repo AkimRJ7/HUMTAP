@@ -44,7 +44,7 @@
   .note{position:relative;color:#5f6d84;font-size:.8em;line-height:1.6}
   /* Columna derecha */
   .content{min-width:0}
-  nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto;align-items:stretch;background:rgba(5,7,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto auto;align-items:stretch;background:rgba(5,7,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   nav a{padding:15px 18px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--line);transition:.2s}
   nav a:hover{color:var(--text);box-shadow:inset 0 -2px 0 var(--cyan)}
   .navlabel{display:flex;align-items:center;padding:15px 18px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -70,7 +70,7 @@
   @keyframes scroll{to{transform:translateX(-50%)}}
   @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{position:relative;height:auto;min-height:92vh}}
   @media(max-height:900px){.hero{padding:18px 30px 44px}.wave{height:34px;margin:12px 0 2px}.cta{margin:16px 0 8px}.btn{padding:11px 16px}.sub{font-size:14.5px;line-height:1.45}h1{margin:8px 0}}
-  @media(max-width:860px){.marquee{left:0}.hero{padding:26px 22px;min-height:auto}.rec{width:min(240px,64vw);height:min(240px,64vw)}.cta .btn{flex:1;text-align:center}section{padding:32px 22px}footer{padding:26px 22px 90px}.navlabel{display:none}nav{grid-template-columns:1fr}nav a.dl{padding:14px}}
+  @media(max-width:860px){nav{grid-template-columns:1fr 1fr}.marquee{left:0}.hero{padding:26px 22px;min-height:auto}.rec{width:min(240px,64vw);height:min(240px,64vw)}.cta .btn{flex:1;text-align:center}section{padding:32px 22px}footer{padding:26px 22px 90px}.navlabel{display:none}nav a.dl{padding:14px}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}section{opacity:1;transform:none}}
 </style>
 </head>
@@ -87,7 +87,6 @@
         <a class="btn primary" href="https://github.com/AkimRJ7/HUMTAP/releases/download/receptor-v0.7.0/HUMTAP-Android.apk">Android app</a>
         <a class="btn ghost" href="https://github.com/AkimRJ7/HUMTAP/releases/latest">DAW receiver</a>
         <a class="btn ghost" href="../">Try it in your browser</a>
-        <a class="btn ghost" href="https://github.com/AkimRJ7/HUMTAP" target="_blank" rel="noopener">★ Star on GitHub</a>
       </div>
       <p class="note">Free · No accounts · End-to-end encrypted<br>Windows VST3 receiver, tested in FL Studio · iPhone: open the app and add it to your home screen</p>
     </div>
@@ -96,7 +95,7 @@
   <main class="content">
     <nav>
       <span class="navlabel">Minimal multitrack recorder · Phone → DAW</span>
-      <a class="dl" href="https://github.com/AkimRJ7/HUMTAP/releases/latest">Download</a>
+      <a href="https://github.com/AkimRJ7/HUMTAP" target="_blank" rel="noopener">★ Star on GitHub</a><a class="dl" href="https://github.com/AkimRJ7/HUMTAP/releases/latest">Download</a>
     </nav>
 
     <section id="how">
