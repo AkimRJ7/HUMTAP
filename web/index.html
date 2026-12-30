@@ -68,6 +68,8 @@
   .marquee div{display:inline-block;animation:scroll 30s linear infinite}
   @keyframes scroll{to{transform:translateX(-50%)}}
   @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{position:relative;height:auto;min-height:92vh}}
+  @media(max-height:900px){.hero{padding:22px 30px}.wave{height:34px;margin:12px 0 2px}.cta{margin:16px 0 8px}.btn{padding:11px 16px}.sub{font-size:14.5px;line-height:1.45}h1{margin:8px 0}}
+  @media(max-width:860px){.hero{padding:26px 22px;min-height:auto}.rec{width:min(240px,64vw)}.cta .btn{flex:1;text-align:center}section{padding:32px 22px}footer{padding:26px 22px 90px}.navlabel{display:none}nav{grid-template-columns:1fr}nav a.dl{padding:14px}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}section{opacity:1;transform:none}}
 </style>
 </head>
